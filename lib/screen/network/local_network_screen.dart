@@ -6,7 +6,7 @@ import 'package:do_x/services/local_network_service.dart';
 import 'package:do_x/view_model/local_network_view_model.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Reusable body that lists the devices discovered on the local network.

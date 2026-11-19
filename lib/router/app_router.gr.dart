@@ -66,7 +66,7 @@ import 'package:do_x/view_model/movie/movie_view_model.dart' as _i45;
 import 'package:do_x/view_model/tv/tv_view_model.dart' as _i49;
 import 'package:do_x/view_model/verify_otp_view_model.dart' as _i50;
 import 'package:flutter/foundation.dart' as _i42;
-import 'package:flutter/material.dart' as _i38;
+import 'package:material_ui/material_ui.dart' as _i38;
 
 /// generated route for
 /// [_i1.AccountScreen]

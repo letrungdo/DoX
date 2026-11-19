@@ -1,7 +1,7 @@
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One row of a settings list: a tinted icon badge, a label and whatever
 /// control the setting needs (a switch, a dropdown, a chevron).

@@ -3,7 +3,7 @@ import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/model/chicken/record_change.dart';
 import 'package:do_x/theme/text_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small pill marking a record that was added ("New", red) or edited
 /// ("Edited", orange) recently. Renders nothing when [change] is null, so

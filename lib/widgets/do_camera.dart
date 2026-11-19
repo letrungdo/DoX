@@ -7,7 +7,7 @@ import 'package:collection/collection.dart';
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/utils/logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image/image.dart' as img;
 import 'package:visibility_detector/visibility_detector.dart';
 

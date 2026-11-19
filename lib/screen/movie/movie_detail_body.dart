@@ -4,7 +4,7 @@ import 'package:do_x/model/movie_model.dart';
 import 'package:do_x/screen/movie/movie_poster_card.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/surface/app_chip.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Everything under the pinned player: chips, server/episode picker,
 /// description, credits and the related-movies rail.

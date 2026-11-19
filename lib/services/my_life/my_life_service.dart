@@ -16,7 +16,7 @@ import 'package:do_x/repository/client/error_handler.dart';
 import 'package:do_x/services/secure_storage_service.dart';
 import 'package:do_x/store/app_data.dart';
 import 'package:do_x/view_model/my_life/weather.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 class MyLifeService {
   final dio = DioClient.createMyLife();

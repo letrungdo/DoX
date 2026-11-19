@@ -10,7 +10,7 @@ import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:easy_video_editor/easy_video_editor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image/image.dart' as img;
 import 'package:video_editor/video_editor.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
@@ -83,9 +83,9 @@ class _TrimmerScreenState extends State<TrimmerScreen> {
 
   Future<String?> _normalizeVideo(File file) async {
     try {
-      return await VideoEditorBuilder(
-        videoPath: file.path,
-      ).compress(resolution: VideoResolution.p720).export();
+      return await VideoEditorBuilder(videoPath: file.path)
+          .compress(resolution: VideoResolution.p720)
+          .export();
     } catch (e) {
       debugPrint('TrimmerScreen normalize failed: $e');
       return null;

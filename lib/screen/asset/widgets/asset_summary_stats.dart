@@ -4,7 +4,7 @@ import 'package:do_x/extensions/text_style_extensions.dart';
 import 'package:do_x/model/asset/asset_summary.dart';
 import 'package:do_x/screen/asset/widgets/asset_tile_format.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Height of the stacked bar that shows what share each class holds.
 const _allocationBarHeight = 10.0;

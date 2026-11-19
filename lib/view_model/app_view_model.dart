@@ -3,7 +3,7 @@ import 'package:do_x/services/notification_service.dart';
 import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/utils/logger.dart';
 import 'package:do_x/view_model/core/core_view_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppViewModel extends CoreViewModel {
   ThemeMode _themeMode = storageService.getThemeMode();

@@ -2,7 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:decimal/intl.dart';
 import 'package:do_x/constants/app_const.dart';
 import 'package:do_x/theme/color_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 extension DoubleNullableExtensions on double? {

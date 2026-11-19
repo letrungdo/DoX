@@ -7,7 +7,7 @@ import 'package:do_x/model/music_track.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/loading.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// One track in the list: artwork, title, artist, counts and the heart.

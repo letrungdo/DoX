@@ -11,7 +11,7 @@ import 'package:do_x/widgets/input/money_field.dart';
 import 'package:do_x/widgets/input/app_segmented_button.dart';
 import 'package:do_x/widgets/input/lunar_date_field.dart';
 import 'package:do_x/widgets/input/note_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 /// Shared add/edit expense dialog used by both the batch detail screen and the

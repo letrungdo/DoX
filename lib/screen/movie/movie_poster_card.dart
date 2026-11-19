@@ -5,7 +5,7 @@ import 'package:do_x/model/movie_model.dart';
 import 'package:do_x/screen/movie/movie_player_layout.dart';
 import 'package:do_x/services/movie_library_service.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The pixel width to decode a poster drawn [width] logical pixels wide at.
 ///
@@ -171,9 +171,8 @@ class MoviePosterCard extends StatelessWidget {
                 if (isSelected)
                   Positioned.fill(
                     child: Container(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.2),
+                      color: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.2),
                       child: Center(
                         child: Container(
                           padding: const EdgeInsets.all(4),
@@ -310,9 +309,8 @@ class MoviePosterCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: titleFontSize - 2,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant
+                          .withValues(alpha: 0.7),
                       height: 1.2,
                     ),
                   ),

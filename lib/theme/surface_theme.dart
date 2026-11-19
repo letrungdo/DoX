@@ -1,5 +1,5 @@
 import 'package:do_x/constants/dimens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens for the app's flat, tonal surfaces.
 ///

@@ -1,7 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:do_x/constants/dimens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The one look every seek bar in the app shares: a flat rounded track and a
 /// white thumb ringed and lit in the played colour, both thickening while the

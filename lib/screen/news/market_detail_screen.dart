@@ -16,7 +16,7 @@ import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/chart/candle_chart_view.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/loading.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()

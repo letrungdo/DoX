@@ -3,7 +3,7 @@ import 'package:do_x/screen/movie/movie_player_layout.dart';
 import 'package:do_x/screen/movie/movie_thumbnail_track.dart';
 import 'package:do_x/widgets/focusable_tap.dart';
 import 'package:do_x/widgets/seek_bar_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 /// Round translucent button used for play/pause in the middle of the player.

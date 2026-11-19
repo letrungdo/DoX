@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One entry of a WebVTT sprite track: the crop of [imageUrl] to show while the
 /// playhead preview sits between [start] and [end].
@@ -59,9 +59,9 @@ class ThumbnailTrack {
       final y = double.parse(match.group(5)!);
       final width = double.parse(match.group(6)!);
       final height = double.parse(match.group(7)!);
-      final imageUrl = Uri.parse(
-        trackUrl,
-      ).resolve(match.group(3)!.trim()).toString();
+      final imageUrl = Uri.parse(trackUrl)
+          .resolve(match.group(3)!.trim())
+          .toString();
       cues.add(
         ThumbnailCue(
           start: _parseTimestamp(match.group(1)!),

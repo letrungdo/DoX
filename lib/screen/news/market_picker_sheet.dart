@@ -4,7 +4,7 @@ import 'package:do_x/extensions/text_style_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Picks which markets the news page charts. Returns the new list — already in
 /// display order — or `null` if the sheet was dismissed without saving.

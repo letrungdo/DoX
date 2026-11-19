@@ -1,6 +1,6 @@
 import 'package:do_x/utils/device_type.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app's single source of truth for spacing, radii and content widths.
 ///

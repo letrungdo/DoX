@@ -7,7 +7,7 @@ import 'package:do_x/screen/asset/widgets/asset_tile_format.dart';
 import 'package:do_x/widgets/dialog/form_dialog.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/input/money_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One kind of holding and the price everything of that kind is valued at.
 class AssetSellPrice {

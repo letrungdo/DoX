@@ -5,7 +5,7 @@ import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/dialog/dialog_action_button.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Big enough to hit comfortably while its shadow still clears the row.
 const _actionButtonSize = 38.0;

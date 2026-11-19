@@ -4,7 +4,7 @@ import 'package:do_x/extensions/string_extensions.dart';
 import 'package:do_x/repository/client/error_handler.dart';
 import 'package:do_x/router/app_router.gr.dart';
 import 'package:do_x/utils/app_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ApiDialog {
   const ApiDialog._();

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' hide Colors;
 
 /// Defines widgets which are to used as rating bar items.
@@ -24,12 +24,12 @@ class RatingWidget {
 /// Prefer using [RatingBarIndicator] instead, if read only version is required.
 /// As RatingBarIndicator supports any fractional rating value.
 class RatingBar extends StatefulWidget {
-  /// Creates [RatingBar] using the [ratingWidget].
+  /// Creates [RatingBar] using the [_ratingWidget].
   const RatingBar({
     super.key,
 
     /// Customizes the Rating Bar item with [RatingWidget].
-    required RatingWidget ratingWidget,
+    required RatingWidget this._ratingWidget,
     required this.onRatingUpdate,
     this.glowColor,
     this.maxRating,
@@ -48,17 +48,16 @@ class RatingBar extends StatefulWidget {
     this.tapOnlyMode = false,
     this.updateOnDrag = false,
     this.wrapAlignment = WrapAlignment.start,
-  }) : _itemBuilder = null,
-       _ratingWidget = ratingWidget;
+  }) : _itemBuilder = null;
 
-  /// Creates [RatingBar] using the [itemBuilder].
+  /// Creates [RatingBar] using the [_itemBuilder].
   const RatingBar.builder({
     super.key,
 
     /// {@template flutterRatingBar.itemBuilder}
     /// Widget for each rating bar item.
     /// {@endtemplate}
-    required IndexedWidgetBuilder itemBuilder,
+    required IndexedWidgetBuilder this._itemBuilder,
     required this.onRatingUpdate,
     this.glowColor,
     this.maxRating,
@@ -77,8 +76,7 @@ class RatingBar extends StatefulWidget {
     this.tapOnlyMode = false,
     this.updateOnDrag = false,
     this.wrapAlignment = WrapAlignment.start,
-  }) : _itemBuilder = itemBuilder,
-       _ratingWidget = null;
+  }) : _ratingWidget = null;
 
   /// Return current rating whenever rating is updated.
   ///

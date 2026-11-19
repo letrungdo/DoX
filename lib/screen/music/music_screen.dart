@@ -25,7 +25,7 @@ import 'package:do_x/widgets/loading.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/surface/focus_ring.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
@@ -928,9 +928,8 @@ class _MusicScreenState extends ScreenState<MusicScreen, MusicViewModel>
     final painter = TextPainter(
       text: TextSpan(
         text: 'Ag',
-        style: DefaultTextStyle.of(
-          context,
-        ).style.merge(_shelfHeadingStyle(isTv)),
+        style: DefaultTextStyle.of(context).style
+            .merge(_shelfHeadingStyle(isTv)),
       ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -1358,9 +1357,8 @@ class _MusicScreenState extends ScreenState<MusicScreen, MusicViewModel>
     if (!deviceType.isTv) return slider;
     return Builder(
       builder: (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(navigationMode: NavigationMode.directional),
+        data: MediaQuery.of(context)
+            .copyWith(navigationMode: NavigationMode.directional),
         child: slider,
       ),
     );

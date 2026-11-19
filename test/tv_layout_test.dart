@@ -10,7 +10,7 @@ import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/view_model/tv/tv_view_model.dart';
 import 'package:do_x/widgets/surface/app_chip.dart';
 import 'package:do_x/widgets/tv_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -100,9 +100,8 @@ void main() {
       final name = find.text('Kênh Truyền Hình Số 1');
       final context = tester.element(name);
       final style = tester.widget<Text>(name).style;
-      final drawnAt = MediaQuery.textScalerOf(
-        context,
-      ).scale(style?.fontSize ?? 14);
+      final drawnAt = MediaQuery.textScalerOf(context)
+          .scale(style?.fontSize ?? 14);
 
       // Google's leanback guidance puts the floor for television body text at
       // 18sp. The card asks for 12, which is a phone size — the whole point

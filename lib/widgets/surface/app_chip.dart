@@ -3,7 +3,7 @@ import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/widgets/surface/app_pressable.dart';
 import 'package:do_x/widgets/surface/focus_ring.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A flat filter chip: the neutral fill step when unselected, solid primary
 /// with [ColorScheme.onPrimary] text when selected.

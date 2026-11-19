@@ -4,7 +4,7 @@ import 'package:do_x/widgets/loading.dart';
 import 'package:do_x/widgets/surface/app_pressable.dart';
 import 'package:do_x/widgets/surface/focus_ring.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A flat button: an opaque fill, a state layer while held, no shadow.
 ///

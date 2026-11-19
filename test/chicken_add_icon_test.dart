@@ -1,6 +1,6 @@
 import 'package:do_x/gen/assets.gen.dart';
 import 'package:do_x/widgets/chicken_add_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

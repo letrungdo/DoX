@@ -1,7 +1,7 @@
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/extensions/number_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The `Tổng: <amount>đ` line that sits above a money list (chicken batches,
 /// cock sales, common expenses). Shared so the three screens keep the same

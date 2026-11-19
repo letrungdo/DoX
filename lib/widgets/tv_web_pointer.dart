@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 

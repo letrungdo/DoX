@@ -2,7 +2,7 @@ import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Year filter: a label plus a tappable pill that opens a bottom sheet to pick
 /// a year. Pass [includeAll] to add an "All" option represented by year `0`.

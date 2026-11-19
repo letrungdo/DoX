@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
@@ -35,9 +36,8 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
     Future<List<MusicShelf>> Function()? discoverShelves,
     Future<List<MusicTrack>> Function(String query)? search,
     bool? videoEnabled,
-    Duration hdPictureGrace = const Duration(seconds: 3),
-  }) : _hdPictureGrace = hdPictureGrace,
-       _resolveStream = resolveStream ?? musicService.resolvePlayableStream,
+    this._hdPictureGrace = const Duration(seconds: 3),
+  }) : _resolveStream = resolveStream ?? musicService.resolvePlayableStream,
        _playback = playback ?? musicPlayback,
        _findVideo = findVideo ?? youtubeMusicService.findVideo,
        _findHdVideo = findHdVideo ?? youtubeMusicService.withHd,
@@ -519,9 +519,8 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
     // All asked for at once: the video is a search and a manifest away, and
     // the track's own stream should not queue up behind it. The 360p picture
     // is quick; HD takes longer and replaces it when it comes.
-    final streamFuture = _resolveStream(
-      track.streamUrl,
-    ).catchError((Object _) => '');
+    final streamFuture = _resolveStream(track.streamUrl)
+        .catchError((Object _) => '');
     final videoFuture = _findVideoSafely(track);
     final hdFuture = videoFuture.then(
       (video) => video == null ? null : _findHdSafely(video),

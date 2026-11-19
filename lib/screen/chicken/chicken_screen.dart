@@ -1,4 +1,5 @@
 import 'package:do_x/widgets/input/formatters/no_leading_zero_input_formatter.dart';
+
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
@@ -34,7 +35,7 @@ import 'package:flutter/services.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Everything the app bar's overflow menu can do. Statistics and add sit in the
@@ -808,9 +809,8 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
     // Prefill "Bầy xx" continuing the latest batch's number (if its name ends with one).
     var suggestedName = '';
     if (vm.batches.isNotEmpty) {
-      final match = RegExp(
-        r'(\d+)\s*$',
-      ).firstMatch(vm.batches.first.name.trim());
+      final match = RegExp(r'(\d+)\s*$')
+          .firstMatch(vm.batches.first.name.trim());
       if (match != null) {
         suggestedName = l10n.batchNamePrefill(int.parse(match.group(1)!) + 1);
       }

@@ -2,7 +2,7 @@ import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/utils/chicken_date.dart';
 import 'package:do_x/widgets/input/app_input_decoration.dart';
 import 'package:do_x/widgets/input/lunar_date_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Date field for chicken dates. [value] and the value passed to [onChanged]
 /// are solar dates; [useLunar] only decides whether the field shows the lunar

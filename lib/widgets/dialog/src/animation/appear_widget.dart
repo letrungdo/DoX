@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/widgets.dart';
 
 // Supported animation type
@@ -18,14 +18,11 @@ class AppearWidget extends StatefulWidget {
 
   const AppearWidget({
     super.key,
-    required Widget child,
+    required this._child,
     required progress,
-    required Duration duration,
-    AppearStyle style = AppearStyle.opacity,
-  }) : _child = child,
-       _progress = progress,
-       _duration = duration,
-       _style = style;
+    required this._duration,
+    this._style = AppearStyle.opacity,
+  }) : _progress = progress;
 
   @override
   State<AppearWidget> createState() => _AppearMaterialState();

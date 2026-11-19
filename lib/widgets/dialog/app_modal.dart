@@ -9,7 +9,7 @@ import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/dialog/dialog_action_button.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 /// Every dialog and bottom sheet in the app goes through this file.
@@ -540,9 +540,8 @@ class _SheetDragHandle extends StatelessWidget {
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: Theme.of(
-            context,
-          ).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+          color: Theme.of(context).colorScheme.onSurfaceVariant
+              .withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(Dimens.radiusPill),
         ),
       ),

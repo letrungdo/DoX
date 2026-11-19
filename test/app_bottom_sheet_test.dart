@@ -3,7 +3,7 @@ import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/theme/surface_theme.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Opens a sheet holding [child] and settles the entrance animation.
@@ -79,9 +79,8 @@ void main() {
       MaterialApp(
         theme: AppTheme.lightTheme,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(padding: const EdgeInsets.only(bottom: bottomInset)),
+          data: MediaQuery.of(context)
+              .copyWith(padding: const EdgeInsets.only(bottom: bottomInset)),
           child: child!,
         ),
         home: Scaffold(

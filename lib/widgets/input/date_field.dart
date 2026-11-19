@@ -1,7 +1,7 @@
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/widgets/input/app_input_decoration.dart';
 import 'package:do_x/widgets/input/app_text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 /// Date picker field styled consistently with [AppTextField].

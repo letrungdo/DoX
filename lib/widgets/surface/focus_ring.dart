@@ -1,5 +1,5 @@
 import 'package:do_x/constants/dimens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The ring a control draws around itself while the TV remote rests on it.
 ///

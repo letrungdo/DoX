@@ -1,5 +1,5 @@
 import 'package:do_x/constants/dimens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Single-choice option group rendered as wrapping tags, highlighted with the
 /// app's primary color.

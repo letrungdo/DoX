@@ -1,6 +1,6 @@
 import 'package:do_x/model/candle.dart';
 import 'package:financial_chart/financial_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Candlestick chart backed by the `financial_chart` package. Provides
 /// pan/zoom, crosshair and an OHLC tooltip out of the box, with the value axis
@@ -65,9 +65,8 @@ class _CandleChartViewState extends State<CandleChartView>
   /// faint axis/grid lines.
   GTheme _buildTheme() {
     final base = _brightness == Brightness.dark ? GThemeDark() : GThemeLight();
-    final faint = Theme.of(
-      context,
-    ).colorScheme.onSurface.withValues(alpha: 0.12);
+    final faint = Theme.of(context).colorScheme.onSurface
+        .withValues(alpha: 0.12);
 
     PaintStyle dim(PaintStyle s) =>
         s.copyWith(strokeColor: faint, strokeWidth: 0.5);

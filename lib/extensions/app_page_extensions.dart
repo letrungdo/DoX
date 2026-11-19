@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:do_x/constants/enum/app_page.dart';
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/router/app_router.gr.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Presentation of a page, shared by the bottom bar, the menu and Settings so
 /// a page reads the same wherever the user placed it.

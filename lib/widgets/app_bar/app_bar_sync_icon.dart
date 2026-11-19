@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:do_x/extensions/context_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Sync status badge for the [DoAppBar.titleSuffix] slot, modelled on Google

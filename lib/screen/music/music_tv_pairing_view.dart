@@ -6,7 +6,7 @@ import 'package:do_x/services/music_pairing_service.dart';
 import 'package:do_x/utils/logger.dart';
 import 'package:do_x/widgets/button/button.dart';
 import 'package:do_x/widgets/loading.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// The television's sign-in: a QR code for a phone that is already signed in

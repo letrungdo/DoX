@@ -4,7 +4,7 @@ import 'package:do_x/view_model/mixin/cancel_future.mixin.dart';
 import 'package:do_x/widgets/dialog/src/dialog_helper.dart';
 import 'package:do_x/widgets/dialog/src/dialog_widget.dart';
 import 'package:do_x/widgets/loading.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 abstract class CoreViewModel

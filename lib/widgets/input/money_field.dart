@@ -2,7 +2,7 @@ import 'package:do_x/constants/app_const.dart';
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/widgets/input/app_text_field.dart';
 import 'package:do_x/extensions/context_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:do_x/widgets/input/formatters/thousands_separator_input_formatter.dart';
 
 /// Money input: a currency unit on the right, thousands separators added

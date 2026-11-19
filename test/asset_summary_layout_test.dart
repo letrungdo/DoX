@@ -3,7 +3,7 @@ import 'package:do_x/model/asset/asset_summary.dart';
 import 'package:do_x/screen/asset/widgets/asset_summary_card.dart';
 import 'package:do_x/screen/asset/widgets/asset_summary_stats.dart';
 import 'package:do_x/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The narrowest phone the app still has to look right on.

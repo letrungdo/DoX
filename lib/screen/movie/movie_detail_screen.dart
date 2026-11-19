@@ -27,7 +27,7 @@ import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/player_controls_focus.dart';
 import 'package:do_x/widgets/tv_shell.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_orientation_manager/flutter_orientation_manager.dart';
 import 'package:provider/provider.dart';
@@ -2558,14 +2558,12 @@ class _MovieDetailScreenState
                                                     ).bottom
                                                   : 0),
                                           left: isFullScreen
-                                              ? MediaQuery.paddingOf(
-                                                  context,
-                                                ).left
+                                              ? MediaQuery.paddingOf(context)
+                                                    .left
                                               : 0,
                                           right: isFullScreen
-                                              ? MediaQuery.paddingOf(
-                                                  context,
-                                                ).right
+                                              ? MediaQuery.paddingOf(context)
+                                                    .right
                                               : 0,
                                         ),
                                         decoration: BoxDecoration(
@@ -2636,20 +2634,19 @@ class _MovieDetailScreenState
                                                             behavior:
                                                                 HitTestBehavior
                                                                     .opaque,
-                                                            onHorizontalDragStart:
-                                                                (details) {
-                                                                  _startDragging(
-                                                                    controller,
-                                                                  );
-                                                                  _updateDragPosition(
-                                                                    controller,
-                                                                    details
-                                                                        .localPosition
-                                                                        .dx,
-                                                                    constraints
-                                                                        .maxWidth,
-                                                                  );
-                                                                },
+                                                            onHorizontalDragStart: (details) {
+                                                              _startDragging(
+                                                                controller,
+                                                              );
+                                                              _updateDragPosition(
+                                                                controller,
+                                                                details
+                                                                    .localPosition
+                                                                    .dx,
+                                                                constraints
+                                                                    .maxWidth,
+                                                              );
+                                                            },
                                                             onHorizontalDragUpdate:
                                                                 (details) {
                                                                   _updateDragPosition(
@@ -3011,9 +3008,8 @@ class _MovieDetailScreenState
                                     right:
                                         12 +
                                         (isFullScreen
-                                            ? MediaQuery.paddingOf(
-                                                context,
-                                              ).right
+                                            ? MediaQuery.paddingOf(context)
+                                                  .right
                                             : 0),
                                     child: PlayerControlsFocus(
                                       node: _topControlsScope,

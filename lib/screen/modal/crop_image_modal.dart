@@ -8,7 +8,7 @@ import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/utils/logger.dart';
 import 'package:do_x/widgets/button/button.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CropImageModal extends StatefulWidget {
   const CropImageModal({

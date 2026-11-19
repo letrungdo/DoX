@@ -1,5 +1,5 @@
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A shared rounded card for chicken feature lists.
 ///

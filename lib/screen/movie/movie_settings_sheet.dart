@@ -1,5 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What the settings sheet was closed with. Quality and speed each open a
 /// follow-up picker, which the caller shows against its own context — the

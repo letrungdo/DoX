@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:do_x/constants/env.dart';
 import 'package:do_x/model/rate_push_model.dart';
 import 'package:do_x/utils/logger.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:toastification/toastification.dart';
 import 'package:web_socket_channel/io.dart';

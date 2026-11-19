@@ -5,7 +5,7 @@ import 'package:do_x/screen/music/music_video_view.dart';
 import 'package:do_x/services/music_playback_session.dart';
 import 'package:do_x/store/immersive_mode.dart';
 import 'package:do_x/view_model/music/music_view_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 

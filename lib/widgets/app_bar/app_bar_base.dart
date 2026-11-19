@@ -1,7 +1,7 @@
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/focusable_tap.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DoAppBar extends StatefulWidget implements PreferredSizeWidget {
   const DoAppBar({

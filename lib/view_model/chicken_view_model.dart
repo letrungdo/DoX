@@ -40,9 +40,8 @@ class ChickenAuth {
 class ChickenViewModel extends CoreViewModel {
   ChickenViewModel({
     ChickenRepository? repository,
-    ChickenAuth auth = const ChickenAuth(),
-  }) : _repository = repository ?? ChickenRepository(),
-       _auth = auth;
+    this._auth = const ChickenAuth(),
+  }) : _repository = repository ?? ChickenRepository();
 
   final ChickenRepository _repository;
   final ChickenAuth _auth;
@@ -1032,11 +1031,9 @@ class ChickenViewModel extends CoreViewModel {
       compare: (a, b) => b.incubationDate.compareTo(a.incubationDate),
     );
     notifyListenersSafe();
-    await _commit(
-      "insert chicken batch",
-      [_repository.insertBatchOp(newBatch)],
-      rollback: () => _batches.removeWhere((b) => b.id == newBatch.id),
-    );
+    await _commit("insert chicken batch", [
+      _repository.insertBatchOp(newBatch),
+    ], rollback: () => _batches.removeWhere((b) => b.id == newBatch.id));
     await _syncVaccinationNotifications();
     return newBatch;
   }
@@ -1189,11 +1186,9 @@ class ChickenViewModel extends CoreViewModel {
     _globalCockSales.insert(0, added);
     _markSectionChanged(ChickenSection.globalCockSales);
     notifyListenersSafe();
-    await _commit(
-      "insert global cock sale",
-      [_repository.insertCockSaleOp(null, added)],
-      rollback: () => _globalCockSales.removeWhere((s) => s.id == added.id),
-    );
+    await _commit("insert global cock sale", [
+      _repository.insertCockSaleOp(null, added),
+    ], rollback: () => _globalCockSales.removeWhere((s) => s.id == added.id));
   }
 
   Future<void> updateGlobalCockSale(CockSale sale) async {
@@ -1234,11 +1229,9 @@ class ChickenViewModel extends CoreViewModel {
     _globalExpenses.insert(0, added);
     _markSectionChanged(ChickenSection.globalExpenses);
     notifyListenersSafe();
-    await _commit(
-      "insert global expense",
-      [_repository.insertExpenseOp(null, added)],
-      rollback: () => _globalExpenses.removeWhere((e) => e.id == added.id),
-    );
+    await _commit("insert global expense", [
+      _repository.insertExpenseOp(null, added),
+    ], rollback: () => _globalExpenses.removeWhere((e) => e.id == added.id));
   }
 
   Future<void> updateGlobalExpense(Expense expense) async {

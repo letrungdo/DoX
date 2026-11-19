@@ -6,7 +6,7 @@ import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/model/tv_channel.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One channel in the grid: its logo over its name.
 class TvChannelCard extends StatelessWidget {

@@ -6,7 +6,7 @@ import 'package:do_x/services/update_controller.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small fixed toast that shows the background APK download progress and,
 /// once finished, an install button. Backed by the global [updateController]

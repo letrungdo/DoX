@@ -11,7 +11,7 @@ import 'package:do_x/screen/asset/widgets/gold_list.dart';
 import 'package:do_x/screen/asset/widgets/investment_list.dart';
 import 'package:do_x/screen/asset/widgets/saving_list.dart';
 import 'package:do_x/view_model/asset_view_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 

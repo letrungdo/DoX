@@ -1,6 +1,6 @@
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/widgets/text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A [DoTextField] that hides what is typed, with the eye that reveals it.
 ///

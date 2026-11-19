@@ -11,10 +11,10 @@ import 'package:do_x/utils/logger.dart';
 /// interface. Only the playlists come from here; the segments they list stay
 /// on the remote servers.
 class LocalHlsServer {
-  /// [kept] is how many playlists stay reachable. A player reads a master once,
+  /// [_kept] is how many playlists stay reachable. A player reads a master once,
   /// as it opens, but a media playlist it may ask for only when it switches to
   /// that variant, well into playback.
-  LocalHlsServer({int kept = 8}) : _kept = kept;
+  LocalHlsServer({this._kept = 8});
 
   final int _kept;
   HttpServer? _server;

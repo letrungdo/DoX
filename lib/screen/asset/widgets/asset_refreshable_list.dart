@@ -1,6 +1,6 @@
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/extensions/widget_extensions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The scroll view every asset tab is built on: pull to refresh, and an empty
 /// state that is itself scrollable.

@@ -1,6 +1,6 @@
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/tv_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A tap target that a remote can reach.
 ///

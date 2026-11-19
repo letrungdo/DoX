@@ -4,7 +4,7 @@ import 'package:do_x/services/supabase_service.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/dialog/dialog_action_button.dart';
 import 'package:do_x/widgets/input/password_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Asks for the signed-in user's password and checks it against Supabase
 /// before letting a destructive action through.

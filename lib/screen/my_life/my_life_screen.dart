@@ -26,7 +26,7 @@ import 'package:do_x/widgets/rating_bar.dart';
 import 'package:do_x/widgets/text_field.dart';
 import 'package:do_x/widgets/user_avatar.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_sficon/flutter_sficon.dart';
 import 'package:provider/provider.dart';
 

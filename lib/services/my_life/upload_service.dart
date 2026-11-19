@@ -10,7 +10,7 @@ import 'package:do_x/model/response/generated_image_model.dart';
 import 'package:do_x/model/response/user_model.dart';
 import 'package:do_x/repository/client/dio_client.dart';
 import 'package:do_x/repository/client/error_handler.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 class UploadService {
   final dio = DioClient.createFirebase();

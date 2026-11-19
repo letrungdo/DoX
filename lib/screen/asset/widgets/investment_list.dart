@@ -8,7 +8,7 @@ import 'package:do_x/screen/asset/widgets/asset_total_bar.dart';
 import 'package:do_x/screen/asset/widgets/asset_tile_format.dart';
 import 'package:do_x/screen/asset/widgets/coin_logo.dart';
 import 'package:do_x/view_model/asset_view_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 

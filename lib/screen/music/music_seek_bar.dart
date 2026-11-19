@@ -2,7 +2,7 @@ import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/view_model/music/music_view_model.dart';
 import 'package:do_x/widgets/seek_bar_style.dart';
 import 'package:do_x/widgets/tv_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// A seek bar for the track playing, and the position to show beside it.

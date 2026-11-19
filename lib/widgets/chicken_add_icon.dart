@@ -1,7 +1,7 @@
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/gen/assets.gen.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared add icon for the chicken feature screens.
 class ChickenAddIcon extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:do_x/widgets/input/app_text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A note text field with a dropdown of previously used notes. Tapping the
 /// dropdown icon lets the user pick a past note; they can still type manually.

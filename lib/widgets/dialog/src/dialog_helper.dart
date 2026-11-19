@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:do_x/extensions/string_extensions.dart';
 import 'package:do_x/widgets/dialog/src/dialog_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'animation/appear_widget.dart';
 

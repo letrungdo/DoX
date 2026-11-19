@@ -5,7 +5,7 @@ import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/view_model/electric_view_model.dart';
 import 'package:do_x/widgets/setting_card.dart';
 import 'package:do_x/widgets/tv_shell.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
