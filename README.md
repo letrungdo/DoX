@@ -33,7 +33,7 @@ is deployed through Netlify.
 
 ## Tech stack
 
-- Flutter `3.47.6` and Dart `>=3.10.0 <4.0.0`, pinned with FVM
+- Flutter `3.50.0` and Dart `>=3.10.0 <4.0.0`, pinned with FVM
 - Provider and AutoRoute
 - Firebase Core, Crashlytics, and the Firebase APIs behind My Life
 - Supabase Auth, Postgres, RLS, RPC, Edge Functions, and Cron
