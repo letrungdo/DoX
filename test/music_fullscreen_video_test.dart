@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/music_track.dart';
 import 'package:do_x/screen/music/music_fullscreen_video_player.dart';
 import 'package:do_x/screen/music/music_video_view.dart';
@@ -45,7 +46,7 @@ void main() {
 
   Widget host({required bool open, required VoidCallback onExit}) {
     return MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: ChangeNotifierProvider.value(
         value: vm,
@@ -127,7 +128,7 @@ void main() {
     // The main shell listens to the notifier for its tab bar, beside the
     // page rather than above it — as `MainScreen` does.
     Widget shell({required bool open}) => MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Column(
         children: [

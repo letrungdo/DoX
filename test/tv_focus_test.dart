@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
@@ -21,7 +22,7 @@ void main() {
         MaterialApp(
           navigatorKey: navigator,
           theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: AppScaffold(
             body: TextButton(

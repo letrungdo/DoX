@@ -1,5 +1,6 @@
 import 'package:do_x/constants/enum/app_page.dart';
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/screen/settings/page_layout_editor.dart';
 import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/utils/device_type.dart';
@@ -22,7 +23,7 @@ Future<AppViewModel> _pump(
   final appVm = AppViewModel();
   await tester.pumpWidget(
     MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: ChangeNotifierProvider.value(
         value: appVm,

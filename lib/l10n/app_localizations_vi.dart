@@ -1,4 +1,5 @@
 // ignore_for_file: deprecated_member_use
+// Use app_localization_delegates.dart for MaterialApp localization delegates.
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;

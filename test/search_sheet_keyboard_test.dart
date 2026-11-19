@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +21,7 @@ Future<void> _openSheet(WidgetTester tester) async {
     MaterialApp(
       theme: AppTheme.lightTheme,
       locale: const Locale('vi'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => Scaffold(

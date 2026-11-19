@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/screen/image_editor/image_editor_screen.dart';
 import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/view_model/image_editor_view_model.dart';
@@ -17,7 +18,7 @@ Future<void> _pump(WidgetTester tester, {double textScale = 1}) {
     MaterialApp(
       locale: const Locale('vi'),
       theme: AppTheme.lightTheme,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         minScaleFactor: textScale,

@@ -1,5 +1,6 @@
 import 'package:do_x/extensions/date_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/chicken/batch_sale.dart';
 import 'package:do_x/model/chicken/chicken_batch.dart';
 import 'package:do_x/model/chicken/pending_op.dart';
@@ -102,7 +103,7 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.lightTheme,
           locale: const Locale('vi'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ChickenBatchDetailScreen(batchId: 'target'),
         ),

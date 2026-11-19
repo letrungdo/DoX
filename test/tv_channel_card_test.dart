@@ -1,5 +1,6 @@
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/tv_channel.dart';
 import 'package:do_x/screen/tv/tv_channel_card.dart';
 import 'package:do_x/theme/app_theme.dart';
@@ -15,7 +16,7 @@ Future<void> _pumpCards(WidgetTester tester, List<String> names) async {
     MaterialApp(
       locale: const Locale('vi'),
       theme: AppTheme.lightTheme,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Row(

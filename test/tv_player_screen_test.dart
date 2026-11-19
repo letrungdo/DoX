@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/tv_channel.dart';
 import 'package:do_x/screen/tv/tv_player_screen.dart';
 import 'package:do_x/theme/app_theme.dart';
@@ -70,7 +71,7 @@ void main() {
       // back button on a device whose only input is a remote.
       await tester.pumpWidget(
         const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: TvPlayerScreen(channel: _channel),
         ),
@@ -91,7 +92,7 @@ void main() {
     // was opened on.
     await tester.pumpWidget(
       const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TvPlayerScreen(channel: _channel, playlist: _playlist),
       ),
@@ -109,7 +110,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const TvPlayerScreen(channel: _channel, playlist: _playlist),
         ),
@@ -257,7 +258,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: TvPlayerScreen(channel: long.first, playlist: long),
         ),
@@ -293,7 +294,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: TvPlayerScreen(channel: long.first, playlist: long),
         ),
@@ -354,7 +355,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: TvPlayerScreen(channel: playlist[99], playlist: playlist),
         ),
@@ -415,7 +416,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: TvPlayerScreen(
             channel: withQuality.first,
@@ -482,7 +483,7 @@ void main() {
       // channel to — the arrows still bring the overlay down.
       await tester.pumpWidget(
         const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: TvPlayerScreen(channel: _channel),
         ),

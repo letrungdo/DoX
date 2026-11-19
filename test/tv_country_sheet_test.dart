@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/tv_country.dart';
 import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/utils/device_type.dart';
@@ -36,7 +37,7 @@ void main() {
       MaterialApp(
         locale: const Locale('vi'),
         theme: AppTheme.lightTheme,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         // As the app installs it: above the navigator, so a route pushed over
         // the page — every dialog and sheet — is inside it too.

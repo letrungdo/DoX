@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/screen/movie/movie_server_dialog.dart';
 import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/theme/app_theme.dart';
@@ -35,7 +36,7 @@ void main() {
       MaterialApp(
         locale: const Locale('vi'),
         theme: AppTheme.lightTheme,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TvShell(
           child: Scaffold(body: MovieServerDialog(onServerChanged: () {})),

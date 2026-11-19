@@ -2,4 +2,6 @@ arb-dir: lib/l10n
 template-arb-file: app_en.arb
 nullable-getter: false
 output-localization-file: app_localizations.dart
-header: "// ignore_for_file: deprecated_member_use"
+header: |
+  // ignore_for_file: deprecated_member_use
+  // Use app_localization_delegates.dart for MaterialApp localization delegates.

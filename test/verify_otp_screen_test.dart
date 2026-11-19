@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/screen/account/verify_otp_screen.dart';
 import 'package:do_x/view_model/verify_otp_view_model.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,7 @@ Future<void> _pump(WidgetTester tester) {
   return tester.pumpWidget(
     MaterialApp(
       locale: const Locale('vi'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       // The router normally calls `wrappedRoute`, which is what installs the
       // view model the screen reads.

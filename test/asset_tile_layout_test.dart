@@ -1,5 +1,6 @@
 import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/asset/asset_gold.dart';
 import 'package:do_x/model/asset/asset_investment.dart';
 import 'package:do_x/model/asset/asset_saving.dart';
@@ -33,7 +34,7 @@ Future<void> _pump(
       child: MaterialApp(
         theme: AppTheme.lightTheme,
         locale: const Locale('vi'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: list),
       ),

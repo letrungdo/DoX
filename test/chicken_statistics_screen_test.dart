@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/chicken/batch_sale.dart';
 import 'package:do_x/model/chicken/chicken_batch.dart';
 import 'package:do_x/model/chicken/cock_sale.dart';
@@ -131,7 +132,7 @@ Future<ChickenViewModel> _pumpScreen(
       child: MaterialApp(
         theme: AppTheme.lightTheme,
         locale: const Locale('vi'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ChickenStatisticsScreen(),
       ),

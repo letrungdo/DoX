@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/screen/tv/tv_screen.dart';
 import 'package:do_x/screen/tv/tv_search_screen.dart';
 import 'package:do_x/services/storage_service.dart';
@@ -57,7 +58,7 @@ void main() {
   Widget wrap(Widget child) => MaterialApp(
     locale: const Locale('vi'),
     theme: AppTheme.lightTheme,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, widget) => TvShell(child: widget!),
     home: child,

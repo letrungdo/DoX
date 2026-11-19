@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/router/app_router.dart';
 import 'package:do_x/router/navigator_observer.dart';
 import 'package:do_x/router/notification_routing.dart';
@@ -76,7 +77,7 @@ class _MyAppState extends State<MyApp> {
             darkTheme: AppTheme.darkTheme,
             themeMode: data.$1,
             locale: data.$2 ?? AppViewModel.defaultLocale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: appRouter.config(
               navigatorObservers: () => [MyObserver()],

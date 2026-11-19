@@ -1,4 +1,6 @@
 // ignore_for_file: deprecated_member_use
+// Use app_localization_delegates.dart for MaterialApp localization delegates.
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';

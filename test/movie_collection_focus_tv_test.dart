@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/screen/movie/movie_screen.dart';
 import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/theme/app_theme.dart';
@@ -55,7 +56,7 @@ void main() {
       MaterialApp(
         locale: const Locale('vi'),
         theme: AppTheme.lightTheme,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => TvShell(child: child!),
         home: ChangeNotifierProvider(

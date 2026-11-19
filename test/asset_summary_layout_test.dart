@@ -1,4 +1,5 @@
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/asset/asset_summary.dart';
 import 'package:do_x/screen/asset/widgets/asset_summary_card.dart';
 import 'package:do_x/screen/asset/widgets/asset_summary_stats.dart';
@@ -42,7 +43,7 @@ Future<void> _pump(WidgetTester tester, AssetSummary summary) async {
     MaterialApp(
       theme: AppTheme.lightTheme,
       locale: const Locale('vi'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
