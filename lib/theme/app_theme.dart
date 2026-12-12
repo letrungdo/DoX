@@ -67,6 +67,9 @@ class AppTheme {
       statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarDividerColor: Colors.transparent,
+      // Android paints a translucent scrim behind 3-button navigation unless
+      // contrast enforcement is turned off.
+      systemNavigationBarContrastEnforced: false,
       systemNavigationBarIconBrightness: isDark
           ? Brightness.light
           : Brightness.dark,

@@ -121,8 +121,10 @@ class _MainScreenState extends ScreenState<MainScreen, MainViewModel> {
   /// [BottomNavigationBar] reserves the whole home-indicator inset below its
   /// items, which on iOS leaves them floating a finger's width above the edge.
   /// Keeping half of it still clears the indicator while pulling the bar down
-  /// into the safe area.
+  /// into the safe area. Only iOS: on Android the inset is the 3-button bar,
+  /// which would then cover the items.
   Widget _tightenSafeArea(BuildContext context, Widget bar) {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return bar;
     final mediaQuery = MediaQuery.of(context);
     final inset = mediaQuery.viewPadding.bottom;
     if (inset <= 0) return bar;
