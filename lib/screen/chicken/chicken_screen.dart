@@ -184,10 +184,16 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
                           _selectedYear,
                     )
                     .toList();
-          final totalRevenue = batches.fold<double>(
-            0,
-            (sum, batch) => sum + batch.totalSaleAmount + batch.totalCockSales,
-          );
+          // Chick revenue only (fighting/meat sales have their own screen),
+          // taken from the same stats as the statistics screen so both show
+          // the same figure: grouped by sale date, not by the batch's year.
+          final yearlyStats = vm.getYearlyStats();
+          final totalRevenue = _selectedYear == 0
+              ? yearlyStats.values.fold<double>(
+                  0,
+                  (sum, stats) => sum + stats.batchRevenue,
+                )
+              : yearlyStats[_selectedYear]?.batchRevenue ?? 0;
 
           final items = <Widget>[];
           int? currentYear;
