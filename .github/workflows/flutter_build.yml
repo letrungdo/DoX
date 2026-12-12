@@ -64,7 +64,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: "zulu"
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -74,6 +74,13 @@ jobs:
 
       - name: Setup FlutterFire
         run: dart pub global activate flutterfire_cli
+
+      # video_thumbnail's Android build script is incompatible with AGP 9; patch
+      # the pub-cache copy before Gradle runs. See scripts/patch-video-thumbnail.sh.
+      - name: Prepare Android dependencies
+        run: |
+          flutter pub get
+          bash scripts/patch-video-thumbnail.sh
 
       # Build Android APK. One APK per ABI rather than a fat one: the arm64
       # build is what every phone and tablet installs, and armeabi-v7a is there

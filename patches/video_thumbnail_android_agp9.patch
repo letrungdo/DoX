@@ -1,0 +1,49 @@
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -1,35 +1,31 @@
+ group 'xyz.justsoft.video_thumbnail'
+ version '1.0-SNAPSHOT'
+ 
+-buildscript {
+-    repositories {
+-        google()
+-        jcenter()
+-    }
+-
+-    dependencies {
+-        classpath 'com.android.tools.build:gradle:4.1.0'
+-    }
+-}
+-
++// Vendored from video_thumbnail 0.5.6: the upstream build script pins AGP 4.1.0
++// and jcenter(), which breaks under AGP 9.
+ rootProject.allprojects {
+     repositories {
+         google()
+-        jcenter()
++        mavenCentral()
+     }
+ }
+ 
+ apply plugin: 'com.android.library'
+ 
+ android {
+-    compileSdkVersion 33
++    compileSdk 36
+     namespace 'xyz.justsoft.video_thumbnail'
+ 
++    compileOptions {
++        sourceCompatibility JavaVersion.VERSION_17
++        targetCompatibility JavaVersion.VERSION_17
++    }
++
+     defaultConfig {
+-        minSdkVersion 16
++        minSdk 21
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+     }
+-    lintOptions {
++    lint {
+         disable 'InvalidPackage'
+     }
+ }

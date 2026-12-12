@@ -43,7 +43,7 @@ is deployed through Netlify.
 ## Prerequisites
 
 - [FVM](https://fvm.app/documentation/getting-started/installation)
-- JDK 17 for Android builds
+- JDK 21 (AGP 9 / Gradle 9.6) for Android builds
 - Xcode 26.6 for iOS and macOS builds
 - CocoaPods for iOS and macOS
 - `make` (optional; the underlying commands can also be run directly)
@@ -179,6 +179,16 @@ version:
 | iOS crop | Wrong crop rect on portrait video. |
 | Swift imports | Missing `import Dispatch`. |
 | `workItem` | Swift 6.2 (Xcode 27) rejects a local `lazy var` whose initializer refers to itself, failing every command handler with "Use of local variable 'workItem' before its declaration". |
+
+Before building for Android, apply the AGP 9 fix for `video_thumbnail`
+(upstream pins AGP 4.1.0 and has no newer release):
+
+```bash
+fvm flutter pub get
+bash scripts/patch-video-thumbnail.sh
+```
+
+The script is idempotent and already runs from CI.
 
 ### Windows installer
 
