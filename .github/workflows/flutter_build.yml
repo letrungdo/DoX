@@ -30,10 +30,10 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7.0.1
 
       - name: Generate environment files
-        uses: ./.github/actions/generate-env-files
+        uses: $/.github/actions/generate-env-files
         with:
           environment: ${{ env.BUILD_ENV }}
           dart_define_base64: ${{ secrets.DART_DEFINE_BASE64 }}
@@ -42,7 +42,7 @@ jobs:
 
       - name: Get version from pubspec.yaml
         id: get_version
-        uses: ./.github/actions/get-pubspec-version
+        uses: $/.github/actions/get-pubspec-version
 
       - name: Decode keystore and create jks and properties file for signing the app
         run: |
@@ -61,13 +61,13 @@ jobs:
 
       # Set up Java for Android build
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: "zulu"
           java-version: "21"
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.23.0
         with:
           channel: "stable"
           flutter-version-file: pubspec.yaml
@@ -129,10 +129,10 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7.0.1
 
       - name: Generate environment files
-        uses: ./.github/actions/generate-env-files
+        uses: $/.github/actions/generate-env-files
         with:
           environment: ${{ env.BUILD_ENV }}
           dart_define_base64: ${{ secrets.DART_DEFINE_BASE64 }}
@@ -141,15 +141,15 @@ jobs:
 
       - name: Get version from pubspec.yaml
         id: get_version
-        uses: ./.github/actions/get-pubspec-version
+        uses: $/.github/actions/get-pubspec-version
 
       - name: Set XCode version
-        uses: maxim-lobanov/setup-xcode@v1
+        uses: maxim-lobanov/setup-xcode@v1.7.0
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.23.0
         with:
           channel: "stable"
           flutter-version-file: pubspec.yaml
@@ -193,10 +193,10 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7.0.1
 
       - name: Generate environment files
-        uses: ./.github/actions/generate-env-files
+        uses: $/.github/actions/generate-env-files
         with:
           environment: ${{ env.BUILD_ENV }}
           dart_define_base64: ${{ secrets.DART_DEFINE_BASE64 }}
@@ -205,15 +205,15 @@ jobs:
 
       - name: Get version from pubspec.yaml
         id: get_version
-        uses: ./.github/actions/get-pubspec-version
+        uses: $/.github/actions/get-pubspec-version
 
       - name: Set XCode version
-        uses: maxim-lobanov/setup-xcode@v1
+        uses: maxim-lobanov/setup-xcode@v1.7.0
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.23.0
         with:
           channel: "stable"
           flutter-version-file: pubspec.yaml
@@ -268,7 +268,7 @@ jobs:
         shell: pwsh
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7.0.1
 
       - name: Generate Windows environment configuration
         env:
@@ -286,10 +286,32 @@ jobs:
 
       - name: Get version from pubspec.yaml
         id: get_version
-        uses: ./.github/actions/get-pubspec-version
+        uses: $/.github/actions/get-pubspec-version
+
+      # flutter-action unpacks the Windows SDK zip with `unzip` from Git Bash,
+      # which the windows-2025 image no longer ships. Provide a shim over 7-Zip.
+      - name: Provide unzip for flutter-action
+        run: |
+          $shimDir = Join-Path $env:RUNNER_TEMP 'unzip-shim'
+          New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
+          $script = @'
+          #!/usr/bin/env bash
+          # Supports the only form flutter-action uses: unzip -q -o <zip> -d <dir>
+          zip=""; dest="."
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -d) dest="$2"; shift 2 ;;
+              -*) shift ;;
+              *) zip="$1"; shift ;;
+            esac
+          done
+          7z x -y -bso0 -bsp0 "-o$dest" "$zip"
+          '@
+          [IO.File]::WriteAllText((Join-Path $shimDir 'unzip'), ($script -replace "`r`n", "`n"))
+          $shimDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@v2.23.0
         with:
           channel: "stable"
           flutter-version-file: pubspec.yaml
@@ -306,7 +328,7 @@ jobs:
         run: ./scripts/build-windows-installer.ps1 -Environment $env:BUILD_ENV -UseSystemFlutter
 
       - name: Upload Windows installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: do-x-windows-installer
           path: build/windows/installer/do-x-setup.exe
@@ -332,13 +354,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
       - name: Get version from pubspec.yaml
         id: get_version
-        uses: ./.github/actions/get-pubspec-version
+        uses: $/.github/actions/get-pubspec-version
 
       - name: Generate release notes
         env:

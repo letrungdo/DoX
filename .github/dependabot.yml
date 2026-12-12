@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    # One PR for every directory: without groups Dependabot opens one PR per
+    # directory, and every bump rewrites actions.lock, so they would conflict.
+    groups:
+      github-actions:
+        patterns:
+          - "*"
