@@ -9,6 +9,7 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'dart:io' as _i46;
 
 import 'package:auto_route/auto_route.dart' as _i37;
@@ -595,6 +596,7 @@ class MovieDetailRoute extends _i37.PageRouteInfo<MovieDetailRouteArgs> {
     _i43.Movie? initialMovie,
     bool embedded = false,
     double minimizeProgress = 1,
+    _i38.Animation<double>? minimizeAnimation,
     _i42.ValueChanged<bool>? onFullScreenChanged,
     _i44.MovieDetailController? controller,
     _i42.ValueChanged<_i43.Movie>? onRelatedMovieTap,
@@ -613,6 +615,7 @@ class MovieDetailRoute extends _i37.PageRouteInfo<MovieDetailRouteArgs> {
            initialMovie: initialMovie,
            embedded: embedded,
            minimizeProgress: minimizeProgress,
+           minimizeAnimation: minimizeAnimation,
            onFullScreenChanged: onFullScreenChanged,
            controller: controller,
            onRelatedMovieTap: onRelatedMovieTap,
@@ -641,6 +644,7 @@ class MovieDetailRoute extends _i37.PageRouteInfo<MovieDetailRouteArgs> {
             initialMovie: args.initialMovie,
             embedded: args.embedded,
             minimizeProgress: args.minimizeProgress,
+            minimizeAnimation: args.minimizeAnimation,
             onFullScreenChanged: args.onFullScreenChanged,
             controller: args.controller,
             onRelatedMovieTap: args.onRelatedMovieTap,
@@ -664,6 +668,7 @@ class MovieDetailRouteArgs {
     this.initialMovie,
     this.embedded = false,
     this.minimizeProgress = 1,
+    this.minimizeAnimation,
     this.onFullScreenChanged,
     this.controller,
     this.onRelatedMovieTap,
@@ -686,6 +691,8 @@ class MovieDetailRouteArgs {
 
   final double minimizeProgress;
 
+  final _i38.Animation<double>? minimizeAnimation;
+
   final _i42.ValueChanged<bool>? onFullScreenChanged;
 
   final _i44.MovieDetailController? controller;
@@ -704,7 +711,7 @@ class MovieDetailRouteArgs {
 
   @override
   String toString() {
-    return 'MovieDetailRouteArgs{key: $key, movieUrl: $movieUrl, movieId: $movieId, initialMovie: $initialMovie, embedded: $embedded, minimizeProgress: $minimizeProgress, onFullScreenChanged: $onFullScreenChanged, controller: $controller, onRelatedMovieTap: $onRelatedMovieTap, onClose: $onClose, onMinimize: $onMinimize, onPlayerDragStart: $onPlayerDragStart, onPlayerDragUpdate: $onPlayerDragUpdate, onPlayerDragEnd: $onPlayerDragEnd}';
+    return 'MovieDetailRouteArgs{key: $key, movieUrl: $movieUrl, movieId: $movieId, initialMovie: $initialMovie, embedded: $embedded, minimizeProgress: $minimizeProgress, minimizeAnimation: $minimizeAnimation, onFullScreenChanged: $onFullScreenChanged, controller: $controller, onRelatedMovieTap: $onRelatedMovieTap, onClose: $onClose, onMinimize: $onMinimize, onPlayerDragStart: $onPlayerDragStart, onPlayerDragUpdate: $onPlayerDragUpdate, onPlayerDragEnd: $onPlayerDragEnd}';
   }
 
   @override
@@ -717,6 +724,7 @@ class MovieDetailRouteArgs {
         initialMovie == other.initialMovie &&
         embedded == other.embedded &&
         minimizeProgress == other.minimizeProgress &&
+        minimizeAnimation == other.minimizeAnimation &&
         onFullScreenChanged == other.onFullScreenChanged &&
         controller == other.controller &&
         onRelatedMovieTap == other.onRelatedMovieTap &&
@@ -735,6 +743,7 @@ class MovieDetailRouteArgs {
       initialMovie.hashCode ^
       embedded.hashCode ^
       minimizeProgress.hashCode ^
+      minimizeAnimation.hashCode ^
       onFullScreenChanged.hashCode ^
       controller.hashCode ^
       onRelatedMovieTap.hashCode ^

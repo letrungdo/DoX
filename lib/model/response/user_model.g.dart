@@ -30,7 +30,8 @@ abstract class _$UserModelCWProxy {
   UserModel password(String? password);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `UserModel(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `UserModel(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -93,14 +94,15 @@ class _$UserModelCWProxyImpl implements _$UserModelCWProxy {
   @override
   UserModel password(String? password) => call(password: password);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `UserModel(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `UserModel(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// UserModel(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   UserModel call({
     Object? kind = const $CopyWithPlaceholder(),
     Object? localId = const $CopyWithPlaceholder(),

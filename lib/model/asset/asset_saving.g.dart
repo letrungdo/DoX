@@ -26,7 +26,8 @@ abstract class _$AssetSavingCWProxy {
   AssetSaving updatedAt(DateTime? updatedAt);
 
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AssetSaving(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AssetSaving(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
@@ -80,14 +81,15 @@ class _$AssetSavingCWProxyImpl implements _$AssetSavingCWProxy {
   @override
   AssetSaving updatedAt(DateTime? updatedAt) => call(updatedAt: updatedAt);
 
-  @override
   /// Creates a new instance with the provided field values.
-  /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `AssetSaving(...).copyWith.fieldName(value)`.
+  /// Omitted fields keep their values; explicit `null` clears nullable fields.
+  /// The public API rejects `null` for non-nullable fields. To update a single field use `AssetSaving(...).copyWith.fieldName(value)`.
   ///
   /// Example:
   /// ```dart
   /// AssetSaving(...).copyWith(id: 12, name: "My name")
   /// ```
+  @override
   AssetSaving call({
     Object? id = const $CopyWithPlaceholder(),
     Object? bankName = const $CopyWithPlaceholder(),
