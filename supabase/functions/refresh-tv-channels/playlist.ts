@@ -192,6 +192,17 @@ export function curate(primary: Entry[], extra: Entry[]): Channel[] {
   const owner = new Map<string, number>();
   const urls = new Set<string>();
 
+  // Both lists are read through before anything is merged, because whether a
+  // call sign tells two stations apart depends on every name that uses it.
+  const listed = primary.filter(isVietnamese);
+  const usable = extra
+    .filter(isUsable)
+    .map((entry) => ({ entry, name: cleanVietnameseName(entry.name) }));
+  const shared = sharedCallSigns([
+    ...listed.map((entry) => entry.name),
+    ...usable.map(({ name }) => name),
+  ]);
+
   const claim = (keys: Iterable<string>, index: number) => {
     for (const key of keys) {
       owner.set(key, index);
@@ -208,22 +219,21 @@ export function curate(primary: Entry[], extra: Entry[]): Channel[] {
       keys: new Set(),
       absorbed: false,
     });
-    claim(identityKeys(name), rows.length - 1);
+    claim(identityKeys(name, shared), rows.length - 1);
   };
 
   // The catalogue is trusted for everything but the country: its Vietnamese
   // file also carries the channels Vietnamese-speaking communities abroad
   // watch, and a few of their neighbours' — `Hmong TV Network` and
   // `Lao-Thai TV` are both filed here under an American `tvg-id`.
-  for (const entry of primary) {
+  for (const entry of listed) {
     if (urls.has(entry.url)) continue;
-    if (!isVietnamese(entry)) continue;
     urls.add(entry.url);
 
     // The catalogue lists one station twice when it has two feeds of it —
     // `VTV10` beside `VTV10 SD`. The second is a spare link for the first,
     // not a row of its own.
-    const keys = identityKeys(entry.name);
+    const keys = identityKeys(entry.name, shared);
     const owned = [...keys]
       .map((key) => owner.get(key))
       .find((index) => index !== undefined);
@@ -240,13 +250,9 @@ export function curate(primary: Entry[], extra: Entry[]): Channel[] {
   // what ties `THVL1` to `Vĩnh Long 1`, and until one of them has been read
   // those two look like different stations — so reading them last would
   // leave the list holding both, decided by nothing but playlist order.
-  const usable = extra.filter((entry) =>
-    isUsable(entry) && !urls.has(entry.url)
-  );
-  const named = usable.map((entry) => {
-    const name = cleanVietnameseName(entry.name);
-    return { entry, name, keys: identityKeys(name) };
-  });
+  const named = usable.map(({ entry, name }) => (
+    { entry, name, keys: identityKeys(name, shared) }
+  ));
   named.sort((a, b) => b.keys.size - a.keys.size);
 
   for (const { entry, name, keys } of named) {
@@ -651,8 +657,9 @@ export function dedupeKey(name: string): string {
  * each spelling is a channel of its own.
  */
 const CALL_SIGN_ALIAS: [RegExp, string][] = [
-  [/\ban ninh\b/g, "antv"],
-  [/\bcong an nhan dan\b/g, "antv"],
+  // `CAND` is `Công An Nhân Dân`, the police force it belongs to. The sign in
+  // front goes with the spelling, or `ANTV An Ninh CAND` would say it twice.
+  [/\b(antv )?(an ninh( cand)?|cong an nhan dan)\b/g, "antv"],
   [/\bquoc phong( viet ?nam| vn)?\b/g, "qpvn"],
   [/\bviet ?nam (antv|qpvn|vtc|vtv|htv)\b/g, "$1"],
   // `THVL` is `Truyền hình Vĩnh Long`, and the number that follows is the
@@ -682,17 +689,62 @@ const CALL_SIGN_ALIAS: [RegExp, string][] = [
  * broadcasts to, and the two together. `DRT Đắk Lắk`, `Đắk Lắk` and `DRT` are
  * one channel, and `THVL1`, `THVL1 Vĩnh Long` and `Vĩnh Long 1` are another.
  * Two names are the same channel when any of their keys meet.
+ *
+ * A call sign in [shared] is left out of a name that also gives the province:
+ * see [sharedCallSigns].
  */
-export function identityKeys(name: string): Set<string> {
+export function identityKeys(
+  name: string,
+  shared: ReadonlySet<string> = new Set(),
+): Set<string> {
   const key = dedupeKey(name);
+  const station = localStation(key);
+  if (!station) return new Set([key]);
+
+  const { callSign, province } = station;
+  if (shared.has(callSign)) return new Set([key, province]);
+  return new Set([key, callSign, province]);
+}
+
+/**
+ * The call signs among [names] that more than one province goes by.
+ *
+ * Provinces pick their call signs on their own, so `TTV` is Thanh Hóa's
+ * station and Tuyên Quang's, and `BTV` is Bắc Ninh's and Bình Định's. Taken
+ * as a name for the station, such a call sign puts one province's stream on
+ * the other's channel. It is read off the lists rather than written down
+ * here, so that the next pair to turn up is caught as well.
+ */
+function sharedCallSigns(names: string[]): Set<string> {
+  const provinceOf = new Map<string, string>();
+  const shared = new Set<string>();
+  for (const name of names) {
+    const station = localStation(dedupeKey(name));
+    if (!station) continue;
+    const { callSign, province } = station;
+    const known = provinceOf.get(callSign);
+    if (known === undefined) provinceOf.set(callSign, province);
+    else if (known !== province) shared.add(callSign);
+  }
+  return shared;
+}
+
+/**
+ * The call sign and the province in a [key] that gives both, each with the
+ * station's number behind it, or null when the key is not that of a local
+ * station.
+ */
+function localStation(
+  key: string,
+): { callSign: string; province: string } | null {
   const parts = CALL_SIGN.exec(key);
-  if (!parts) return new Set([key]);
+  if (!parts) return null;
 
   const [, sign, beforeProvince, province, afterProvince] = parts;
   // A name that numbers the call sign one way and the province another is not
   // saying which station it means, so it is only ever itself.
   if (beforeProvince && afterProvince && beforeProvince !== afterProvince) {
-    return new Set([key]);
+    return null;
   }
   // The number is the station's, wherever the name puts it: `LTV1 Lâm Đồng`
   // writes it before the province and `Lâm Đồng 1` after.
@@ -702,9 +754,9 @@ export function identityKeys(name: string): Set<string> {
   // that network, not the province's own: `VTV Cần Thơ` is not `Cần Thơ`.
   // Once there is a number that stops being true — `THVL1 Vĩnh Long` is
   // `Vĩnh Long 1` — because the number is what picks out the station.
-  if (number === "" && NATIONAL_NETWORKS.has(sign)) return new Set([key]);
+  if (number === "" && NATIONAL_NETWORKS.has(sign)) return null;
 
-  return new Set([key, `${sign}${number}`, `${province}${number}`]);
+  return { callSign: `${sign}${number}`, province: `${province}${number}` };
 }
 
 /**

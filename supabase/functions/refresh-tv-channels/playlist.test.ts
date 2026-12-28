@@ -405,6 +405,17 @@ Deno.test("two spellings of one station are one channel", () => {
   // channel twice.
   assert(sameChannel("DRT Đắk Lắk", "Đắk Lắk"));
   assert(sameChannel("THP3 Hải Phòng", "Hải Phòng 3"));
+  // The police channel, with its call sign spelled out behind it.
+  for (
+    const spelling of [
+      "ANTV An Ninh CAND",
+      "ANTV An Ninh",
+      "An Ninh CAND",
+      "ANTV Công An Nhân Dân",
+    ]
+  ) {
+    assert(sameChannel(spelling, "An Ninh TV HD"), spelling);
+  }
 });
 
 Deno.test("two stations are not", () => {
@@ -416,6 +427,71 @@ Deno.test("two stations are not", () => {
   // there, not the province's channel.
   assertFalse(sameChannel("VTV Cần Thơ", "Cần Thơ 1"));
   assertFalse(sameChannel("VTV Cần Thơ", "VTV"));
+});
+
+/**
+ * A playlist holding [names], each on a link that says which one it is.
+ *
+ * The `tvg-id` is there for the bare call signs, which say nothing else about
+ * being Vietnamese and would be turned away before they got to the merge.
+ */
+const collection = (names: string[]) =>
+  parsePlaylist(
+    "#EXTM3U\n" + names.map((name, i) =>
+      `#EXTINF:-1 tvg-id="c${i}.vn",${name}\nhttps://example.com/${i}.m3u8\n`
+    ).join(""),
+  );
+
+/** The names that ended up sharing a row, for every row there is. */
+const merged = (names: string[]) =>
+  curate([], collection(names))
+    .map(({ sources }) =>
+      sources.map((url) => names[Number(/(\d+)\.m3u8$/.exec(url)![1])]).sort()
+    )
+    .sort((a, b) => a[0] < b[0] ? -1 : 1);
+
+Deno.test("two provinces with one call sign are two channels", () => {
+  // `TTV` is Thanh Hóa's station and Tuyên Quang's both, and the row called
+  // `TTV Thanh Hóa` used to open on Tuyên Quang.
+  const names = ["TTV HD | TH Thanh Hóa", "Tuyên Quang", "TTV Tuyên Quang"];
+  const expected = [
+    ["TTV HD | TH Thanh Hóa"],
+    ["TTV Tuyên Quang", "Tuyên Quang"],
+  ];
+
+  assertEquals(merged(names), expected);
+  assertEquals(merged([...names].reverse()), expected);
+});
+
+Deno.test("no call sign the playlists share out joins two provinces", () => {
+  for (
+    const pair of [
+      ["BTV Bình Định", "BTV Bắc Ninh"],
+      ["HGTV Hà Giang", "HGTV Hậu Giang"],
+      ["LTV Lai Châu", "LTV Lâm Đồng"],
+      ["NTV Nam Định", "NTV Nghệ An"],
+      ["TN Thái Nguyên", "TN Tây Ninh"],
+      // The number does not make the call sign any less shared.
+      ["BTV1 Bình Dương", "BTV1 Bạc Liêu"],
+    ]
+  ) {
+    assertEquals(curate([], collection(pair)).length, 2, pair.join(" / "));
+    // The catalogue goes through a loop of its own.
+    assertEquals(curate(collection(pair), []).length, 2, pair.join(" / "));
+  }
+});
+
+Deno.test("a bare call sign joins a province only when there is just one", () => {
+  assertEquals(merged(["DRT", "DRT Đắk Lắk", "Đắk Lắk"]), [
+    ["DRT", "DRT Đắk Lắk", "Đắk Lắk"],
+  ]);
+  // With two to choose from it says nothing about which, and a guess would
+  // put one province's stream on the other's channel.
+  assertEquals(merged(["BTV", "BTV Bình Định", "BTV Bắc Ninh"]), [
+    ["BTV"],
+    ["BTV Bình Định"],
+    ["BTV Bắc Ninh"],
+  ]);
 });
 
 Deno.test("reads a category off the name, since the source files by network", () => {
