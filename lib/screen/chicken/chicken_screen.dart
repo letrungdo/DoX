@@ -23,6 +23,7 @@ import 'package:do_x/widgets/app_bar/app_bar_sync_icon.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/chicken_add_icon.dart';
 import 'package:do_x/widgets/chicken_list_tile_card.dart';
+import 'package:do_x/widgets/chicken_month_list.dart';
 import 'package:do_x/widgets/chicken_change_badge.dart';
 import 'package:do_x/widgets/chicken_stale_banner.dart';
 import 'package:do_x/widgets/dialog/form_dialog.dart';
@@ -195,43 +196,6 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
                 )
               : yearlyStats[_selectedYear]?.batchRevenue ?? 0;
 
-          final items = <Widget>[];
-          int? currentYear;
-          for (final batch in batches) {
-            final year = vm.displayYear(
-              batch.actualHatchDate ?? batch.expectedHatchDate,
-            );
-            if (_selectedYear == 0 && year != currentYear) {
-              currentYear = year;
-              items.add(
-                Padding(
-                  padding: const EdgeInsets.only(top: 12, bottom: 6),
-                  child: Row(
-                    children: [
-                      Text(
-                        "${l10n.yearPrefix} $year",
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: context.theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Divider(
-                          height: 1,
-                          color: context.theme.colorScheme.outlineVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-            items.add(_buildBatchCard(batch));
-          }
-
           // Landscape leaves so little height that a pinned header would take
           // most of it, so there the header rides the list instead.
           final isLandscape =
@@ -340,7 +304,7 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
                 child: RefreshIndicator(
                   onRefresh: () =>
                       vm.loadData(sections: {ChickenSection.batches}),
-                  child: items.isEmpty
+                  child: batches.isEmpty
                       ? LayoutBuilder(
                           builder: (context, constraints) => ListView(
                             controller: _scrollController,
@@ -361,24 +325,17 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
                             ],
                           ),
                         )
-                      : ListView(
+                      : ChickenMonthList<ChickenBatch>(
                           controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: [
-                            if (isLandscape) ...header,
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                14,
-                                16,
-                                20,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: items,
-                              ),
-                            ),
-                          ],
+                          header: isLandscape ? header : const [],
+                          items: batches,
+                          // Same date as the year filter, so a section never
+                          // falls outside the selected year.
+                          dateOf: (batch) =>
+                              batch.actualHatchDate ?? batch.expectedHatchDate,
+                          useLunar: vm.useLunarCalendar,
+                          itemBuilder: (context, batch) =>
+                              _buildBatchCard(batch),
                         ),
                 ),
               ),
@@ -537,7 +494,6 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
         : (ChickenDate.formatAge(l10n, batch.ageInDays), colors.success);
 
     return ChickenListTileCard(
-      margin: const EdgeInsets.only(bottom: 14),
       color: cardColor,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       title: Row(

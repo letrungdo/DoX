@@ -2,6 +2,11 @@ import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/utils/lunar_calendar.dart';
 import 'package:intl/intl.dart';
 
+/// A month of a given year in the calendar being displayed. [isLeap] is only
+/// ever true for a lunar leap month, which shares its number with the ordinary
+/// month before it.
+typedef ChickenYearMonth = ({int year, int month, bool isLeap});
+
 /// Formatting helpers for chicken dates.
 ///
 /// All chicken dates are stored as *solar* (Gregorian) dates. The lunar
@@ -25,6 +30,27 @@ class ChickenDate {
     final month = lunar.month.toString().padLeft(2, '0');
     return '$day/$month${lunar.isLeap ? 'N' : ''}/${lunar.year} ÂL';
   }
+
+  /// The month a stored (solar) [date] falls in, in the displayed calendar.
+  static ChickenYearMonth monthOf(DateTime date, {required bool useLunar}) {
+    if (!useLunar) return (year: date.year, month: date.month, isLeap: false);
+    final lunar = LunarCalendar.solarToLunar(date.day, date.month, date.year);
+    return (year: lunar.year, month: lunar.month, isLeap: lunar.isLeap);
+  }
+
+  /// Chronological order; a leap month comes right after its ordinary one.
+  static int compareMonths(ChickenYearMonth a, ChickenYearMonth b) {
+    if (a.year != b.year) return a.year.compareTo(b.year);
+    if (a.month != b.month) return a.month.compareTo(b.month);
+    return (a.isLeap ? 1 : 0).compareTo(b.isLeap ? 1 : 0);
+  }
+
+  /// e.g. "Tháng 6/2025", or "Tháng 6 (nhuận)/2025" for a leap month.
+  static String formatMonth(AppLocalizations l10n, ChickenYearMonth value) =>
+      l10n.monthLabel(
+        '${value.month}${value.isLeap ? ' (${l10n.lunarLeapMonth})' : ''}',
+        '${value.year}',
+      );
 
   /// Formats an age in [days] for display. Below a month it is shown in days;
   /// from one month up it is shown as months (using 30-day months) plus the

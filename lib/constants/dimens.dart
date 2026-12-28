@@ -30,6 +30,9 @@ class Dimens {
   /// Gap between cards within a page section.
   static const cardSpacing = 12.0;
 
+  /// Gap between the record cards of the chicken lists.
+  static const chickenListSpacing = 14.0;
+
   /// Thickness of a divider, the bottom bar's top edge and the TV rail's edge.
   static const hairline = 1.0;
 

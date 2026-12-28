@@ -18,6 +18,7 @@ import 'package:do_x/widgets/chicken_add_icon.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/chicken_list_tile_card.dart';
+import 'package:do_x/widgets/chicken_month_list.dart';
 import 'package:do_x/widgets/chicken_change_badge.dart';
 import 'package:do_x/widgets/chicken_stale_banner.dart';
 import 'package:do_x/widgets/dialog/form_dialog.dart';
@@ -206,15 +207,12 @@ class _GlobalExpensesScreenState
                             ],
                           ),
                         )
-                      : ListView.separated(
+                      : ChickenMonthList<Expense>(
                           controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                          itemCount: expenses.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 14),
-                          itemBuilder: (context, index) {
-                            final expense = expenses[index];
+                          items: expenses,
+                          dateOf: (expense) => expense.date,
+                          useLunar: vm.useLunarCalendar,
+                          itemBuilder: (context, expense) {
                             return ChickenListTileCard(
                               onTap: vm.isReadOnly
                                   ? null

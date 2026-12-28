@@ -19,6 +19,7 @@ import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/chicken_add_icon.dart';
 import 'package:do_x/widgets/chicken_change_badge.dart';
 import 'package:do_x/widgets/chicken_list_tile_card.dart';
+import 'package:do_x/widgets/chicken_month_list.dart';
 import 'package:do_x/widgets/chicken_stale_banner.dart';
 import 'package:do_x/widgets/dialog/form_dialog.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
@@ -249,15 +250,12 @@ class _CockSalesScreenState
                             ],
                           ),
                         )
-                      : ListView.separated(
+                      : ChickenMonthList<CockSale>(
                           controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                          itemCount: sortedSales.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 14),
-                          itemBuilder: (context, index) {
-                            final sale = sortedSales[index];
+                          items: sortedSales,
+                          dateOf: (sale) => sale.date,
+                          useLunar: vm.useLunarCalendar,
+                          itemBuilder: (context, sale) {
                             final isMeat = sale.category == SaleCategory.meat;
                             final accent = isMeat
                                 ? context.colors.meat
