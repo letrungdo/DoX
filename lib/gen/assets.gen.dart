@@ -100,6 +100,54 @@ class $AssetsImagesGen {
   SvgGenImage get waterCute =>
       const SvgGenImage('assets/images/water_cute.svg');
 
+  /// File path: assets/images/zodiac_buffalo.svg
+  SvgGenImage get zodiacBuffalo =>
+      const SvgGenImage('assets/images/zodiac_buffalo.svg');
+
+  /// File path: assets/images/zodiac_cat.svg
+  SvgGenImage get zodiacCat =>
+      const SvgGenImage('assets/images/zodiac_cat.svg');
+
+  /// File path: assets/images/zodiac_dog.svg
+  SvgGenImage get zodiacDog =>
+      const SvgGenImage('assets/images/zodiac_dog.svg');
+
+  /// File path: assets/images/zodiac_dragon.svg
+  SvgGenImage get zodiacDragon =>
+      const SvgGenImage('assets/images/zodiac_dragon.svg');
+
+  /// File path: assets/images/zodiac_goat.svg
+  SvgGenImage get zodiacGoat =>
+      const SvgGenImage('assets/images/zodiac_goat.svg');
+
+  /// File path: assets/images/zodiac_horse.svg
+  SvgGenImage get zodiacHorse =>
+      const SvgGenImage('assets/images/zodiac_horse.svg');
+
+  /// File path: assets/images/zodiac_monkey.svg
+  SvgGenImage get zodiacMonkey =>
+      const SvgGenImage('assets/images/zodiac_monkey.svg');
+
+  /// File path: assets/images/zodiac_pig.svg
+  SvgGenImage get zodiacPig =>
+      const SvgGenImage('assets/images/zodiac_pig.svg');
+
+  /// File path: assets/images/zodiac_rat.svg
+  SvgGenImage get zodiacRat =>
+      const SvgGenImage('assets/images/zodiac_rat.svg');
+
+  /// File path: assets/images/zodiac_rooster.svg
+  SvgGenImage get zodiacRooster =>
+      const SvgGenImage('assets/images/zodiac_rooster.svg');
+
+  /// File path: assets/images/zodiac_snake.svg
+  SvgGenImage get zodiacSnake =>
+      const SvgGenImage('assets/images/zodiac_snake.svg');
+
+  /// File path: assets/images/zodiac_tiger.svg
+  SvgGenImage get zodiacTiger =>
+      const SvgGenImage('assets/images/zodiac_tiger.svg');
+
   /// List of all assets
   List<dynamic> get values => [
     appIcon,
@@ -124,6 +172,18 @@ class $AssetsImagesGen {
     silver,
     starCute,
     waterCute,
+    zodiacBuffalo,
+    zodiacCat,
+    zodiacDog,
+    zodiacDragon,
+    zodiacGoat,
+    zodiacHorse,
+    zodiacMonkey,
+    zodiacPig,
+    zodiacRat,
+    zodiacRooster,
+    zodiacSnake,
+    zodiacTiger,
   ];
 }
 

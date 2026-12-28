@@ -365,6 +365,194 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lunarGoodHours => 'Giờ tốt';
 
   @override
+  String lunarWeekNumber(int week) {
+    return 'Tuần $week';
+  }
+
+  @override
+  String lunarYearOf(String name) {
+    return 'Năm $name';
+  }
+
+  @override
+  String lunarFullDate(int day, int month, String leap) {
+    return '$day tháng $month$leap';
+  }
+
+  @override
+  String get lunarOfficer => 'Trực';
+
+  @override
+  String get lunarShouldDo => 'Nên làm';
+
+  @override
+  String get lunarShouldAvoid => 'Nên tránh';
+
+  @override
+  String get lunarConflictAge => 'Tuổi xung';
+
+  @override
+  String get lunarTamNuong => 'Tam nương';
+
+  @override
+  String get lunarNguyetKy => 'Nguyệt kỵ';
+
+  @override
+  String get lunarFolkNote =>
+      'Theo 12 trực trong lịch dân gian, chỉ để tham khảo.';
+
+  @override
+  String get lunarDayOff => 'Nghỉ lễ';
+
+  @override
+  String get lunarUpcoming => 'Ngày lễ sắp tới';
+
+  @override
+  String lunarInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Còn $days ngày',
+      one: 'Ngày mai',
+      zero: 'Hôm nay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lunarTideName(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'spring': 'Nước rong (triều cường)',
+      'neap': 'Nước kém',
+      'medium': 'Nước trung bình',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lunarZodiacName(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'rat': 'Chuột',
+      'buffalo': 'Trâu',
+      'tiger': 'Hổ',
+      'cat': 'Mèo',
+      'dragon': 'Rồng',
+      'snake': 'Rắn',
+      'horse': 'Ngựa',
+      'goat': 'Dê',
+      'monkey': 'Khỉ',
+      'rooster': 'Gà',
+      'dog': 'Chó',
+      'pig': 'Lợn',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lunarOfficerName(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'kien': 'Kiến',
+      'tru': 'Trừ',
+      'man': 'Mãn',
+      'binh': 'Bình',
+      'dinh': 'Định',
+      'chap': 'Chấp',
+      'pha': 'Phá',
+      'nguy': 'Nguy',
+      'thanh': 'Thành',
+      'thu': 'Thu',
+      'khai': 'Khai',
+      'be': 'Bế',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lunarActivityName(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'wedding': 'cưới hỏi',
+      'opening': 'khai trương',
+      'construction': 'khởi công, động thổ',
+      'travel': 'xuất hành',
+      'contract': 'ký kết hợp đồng',
+      'moving': 'nhập trạch',
+      'newJob': 'nhận chức, nhận việc',
+      'study': 'nhập học',
+      'wealth': 'cầu tài',
+      'worship': 'cúng tế, cầu an',
+      'medical': 'chữa bệnh',
+      'demolition': 'phá dỡ',
+      'harvest': 'thu hoạch, thu nợ',
+      'storing': 'cất giữ, tích trữ',
+      'planting': 'trồng cây',
+      'reconcile': 'hòa giải',
+      'cleaning': 'dọn dẹp, tẩy uế',
+      'filling': 'đắp đê, lấp hố',
+      'burial': 'an táng',
+      'lawsuit': 'kiện tụng, tranh chấp',
+      'risky': 'việc mạo hiểm',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String lunarHolidayName(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'newYear': 'Tết Dương lịch',
+      'studentsDay': 'Ngày Học sinh, Sinh viên',
+      'partyFounding': 'Ngày thành lập Đảng',
+      'valentine': 'Lễ Tình nhân',
+      'doctorsDay': 'Ngày Thầy thuốc Việt Nam',
+      'womensDay': 'Quốc tế Phụ nữ',
+      'happinessDay': 'Quốc tế Hạnh phúc',
+      'youthUnion': 'Ngày thành lập Đoàn',
+      'bookDay': 'Ngày Sách Việt Nam',
+      'reunification': 'Ngày Giải phóng miền Nam',
+      'labourDay': 'Quốc tế Lao động',
+      'dienBienPhu': 'Chiến thắng Điện Biên Phủ',
+      'pioneers': 'Ngày thành lập Đội',
+      'hoChiMinhBirthday': 'Ngày sinh Chủ tịch Hồ Chí Minh',
+      'childrensDay': 'Quốc tế Thiếu nhi',
+      'pressDay': 'Ngày Báo chí Cách mạng',
+      'familyDay': 'Ngày Gia đình Việt Nam',
+      'warInvalids': 'Ngày Thương binh, Liệt sĩ',
+      'tradeUnion': 'Ngày thành lập Công đoàn',
+      'augustRevolution': 'Cách mạng tháng Tám',
+      'nationalDay': 'Quốc khánh',
+      'capitalLiberation': 'Ngày Giải phóng Thủ đô',
+      'entrepreneursDay': 'Ngày Doanh nhân Việt Nam',
+      'vietnameseWomensDay': 'Ngày Phụ nữ Việt Nam',
+      'halloween': 'Halloween',
+      'lawDay': 'Ngày Pháp luật Việt Nam',
+      'teachersDay': 'Ngày Nhà giáo Việt Nam',
+      'cultureDay': 'Ngày Văn hóa Việt Nam',
+      'nationalResistance': 'Toàn quốc kháng chiến',
+      'armyDay': 'Ngày thành lập Quân đội',
+      'christmasEve': 'Đêm Giáng sinh',
+      'christmas': 'Lễ Giáng sinh',
+      'tetEve': 'Giao thừa',
+      'tet1': 'Tết Nguyên Đán (mùng 1)',
+      'tet2': 'Tết Nguyên Đán (mùng 2)',
+      'tet3': 'Tết Nguyên Đán (mùng 3)',
+      'nguyenTieu': 'Rằm tháng Giêng',
+      'hanThuc': 'Tết Hàn thực',
+      'hungKings': 'Giỗ Tổ Hùng Vương',
+      'buddhaBirthday': 'Lễ Phật đản',
+      'doanNgo': 'Tết Đoan ngọ',
+      'thatTich': 'Lễ Thất tịch',
+      'vuLan': 'Lễ Vu lan',
+      'midAutumn': 'Tết Trung thu',
+      'kitchenGods': 'Ông Công, Ông Táo',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get rebootRouter => 'Khởi động lại router';
 
   @override

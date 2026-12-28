@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="35" r="21.5" fill="#FFCC80"/>
+  <path d="M32 14 Q38 24 36 36 H28 Q26 24 32 14 Z" fill="#FFF8E1"/>
+  <ellipse cx="32" cy="45" rx="13" ry="10" fill="#FFF8E1"/>
+  <path d="M22 14 C12 10 4 17 5 29 C5.5 38 9 43 13 41 C18 38 14 28 22 14 Z" fill="#8D5A3B"/>
+  <g transform="matrix(-1 0 0 1 64 0)"><path d="M22 14 C12 10 4 17 5 29 C5.5 38 9 43 13 41 C18 38 14 28 22 14 Z" fill="#8D5A3B"/></g>
+  <path d="M28.5 48 H35.5 V53 Q32 58.5 28.5 53 Z" fill="#F06292"/>
+  <ellipse cx="32" cy="41.5" rx="4.4" ry="3.2" fill="#4E342E"/>
+  <ellipse cx="31" cy="40.6" rx="1.3" ry="0.7" fill="#FFFFFF" opacity="0.6"/>
+  <path d="M27.5 47.2 Q29.8 50.2 32 47.2 Q34.2 50.2 36.5 47.2" fill="none" stroke="#4E342E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- eyes -->
+  <circle cx="24" cy="32" r="2.7" fill="#4E342E"/>
+  <circle cx="24.9" cy="31.1" r="0.95" fill="#FFFFFF"/>
+  <circle cx="40" cy="32" r="2.7" fill="#4E342E"/>
+  <circle cx="40.9" cy="31.1" r="0.95" fill="#FFFFFF"/>
+  <!-- cheeks -->
+  <ellipse cx="19" cy="40.5" rx="3.2" ry="2" fill="#FF8A80" opacity="0.7"/>
+  <ellipse cx="45" cy="40.5" rx="3.2" ry="2" fill="#FF8A80" opacity="0.7"/>
+</svg>

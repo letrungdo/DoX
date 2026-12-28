@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- mane -->
+  <path d="M35 9 C43 3 54 9 58 20 C62 32 62 48 60 61 H46 L36 30 Z" fill="#6D4C41"/>
+  <!-- far ear -->
+  <path d="M31 15 L30 3 L39 12 Z" fill="#A66A3F"/>
+  <!-- head and neck -->
+  <path d="M37 11 C46 13 51 22 51 34 C51 45 52 53 54 61 H25 C28 55 30 50 29 45 C25 47 22 49 19 52 C15 56 7 55 5 49 C3.5 44 6 40 9 36 C14 29 18 21 24 16 C28 12 32 10 37 11 Z" fill="#C68B59"/>
+  <!-- muzzle -->
+  <path d="M9 36 C6 40 3.5 44 5 49 C7 55 15 56 19 52 C20.5 50.5 21 48 20 45 C18.5 40 14 36 9 36 Z" fill="#FFE0B2"/>
+  <!-- near ear and forelock -->
+  <path d="M35 17 L38 2 L46 15 Z" fill="#C68B59" stroke="#A66A3F" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M36 11 C29 9 23 13 21 21 C26 21 32 20 36 16 Z" fill="#6D4C41"/>
+  <!-- nostril, mouth, eye, cheek -->
+  <ellipse cx="10" cy="44" rx="1.7" ry="2.2" fill="#8D5A3B"/>
+  <path d="M10 51 Q14.5 51 17.5 47.5" fill="none" stroke="#4E342E" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="28" cy="28" r="3.4" fill="#4E342E"/>
+  <circle cx="27" cy="26.9" r="1.2" fill="#FFFFFF"/>
+  <ellipse cx="31" cy="37" rx="3.6" ry="2.3" fill="#FF8A80" opacity="0.7"/>
+</svg>

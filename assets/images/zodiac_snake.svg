@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- coils -->
+  <path d="M52 47 Q61 44 58 36" fill="none" stroke="#43A047" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="32" cy="51" rx="25" ry="9.5" fill="#43A047"/>
+  <path d="M11 52 Q32 62 53 52" fill="none" stroke="#C5E1A5" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="32" cy="42" rx="18" ry="8" fill="#66BB6A"/>
+  <path d="M31 37 V45 L28.5 48 M32 37 V45 M33 37 V45 L35.5 48" fill="none" stroke="#E53935" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M32 5 C44 5 50 13 50 23 C50 33 42 39 32 39 C22 39 14 33 14 23 C14 13 20 5 32 5 Z" fill="#81C784"/>
+  <ellipse cx="32" cy="32" rx="11" ry="5.5" fill="#C5E1A5"/>
+  <path d="M32 8 L36 12.5 L32 17 L28 12.5 Z" fill="#43A047"/>
+  <circle cx="29.8" cy="29" r="0.9" fill="#33691E"/>
+  <g transform="matrix(-1 0 0 1 64 0)"><circle cx="29.8" cy="29" r="0.9" fill="#33691E"/></g>
+  <path d="M27.5 33 Q29.8 36 32 33 Q34.2 36 36.5 33" fill="none" stroke="#4E342E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- eyes -->
+  <circle cx="24" cy="22" r="2.7" fill="#4E342E"/>
+  <circle cx="24.9" cy="21.1" r="0.95" fill="#FFFFFF"/>
+  <circle cx="40" cy="22" r="2.7" fill="#4E342E"/>
+  <circle cx="40.9" cy="21.1" r="0.95" fill="#FFFFFF"/>
+  <!-- cheeks -->
+  <ellipse cx="19" cy="28.5" rx="3.2" ry="2" fill="#FF8A80" opacity="0.7"/>
+  <ellipse cx="45" cy="28.5" rx="3.2" ry="2" fill="#FF8A80" opacity="0.7"/>
+</svg>

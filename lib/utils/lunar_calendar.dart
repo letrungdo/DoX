@@ -10,6 +10,9 @@ class LunarDate {
   const LunarDate(this.day, this.month, this.year, this.isLeap);
 }
 
+/// Tide strength read off the lunar day. Names are l10n select keys.
+enum LunarTide { spring, neap, medium }
+
 /// Solar <-> lunar conversion using Hồ Ngọc Đức's astronomical algorithm,
 /// pinned to Vietnam's timezone (UTC+7) so results match the local lunar
 /// calendar (which can differ from the Chinese one).
@@ -324,8 +327,22 @@ class LunarCalendar {
     return '$can $chi';
   }
 
+  /// Name of an earthly branch, 0 = Tý.
+  static String chiName(int chi) => _chiNames[chi % 12];
+
+  /// Chi index of a lunar year, 0 = Tý.
+  static int chiOfYear(int lunarYear) => (lunarYear + 8) % 12;
+
+  /// Chi index of a lunar month, 0 = Tý. Month 1 is always Dần.
+  static int chiOfMonth(int lunarMonth) => (lunarMonth + 1) % 12;
+
+  /// Chi index of the month a solar day falls in when months are bounded by
+  /// solar terms rather than new moons, 0 = Tý. Dần starts at Lập xuân (315°).
+  static int chiOfSolarTermMonth(int dd, int mm, int yy) =>
+      (((_sunLongitudeOfDay(dd, mm, yy) + 45) % 360) ~/ 30 + 2) % 12;
+
   /// Chi (earthly branch) index of a solar day, 0 = Tý.
-  static int _dayChiIndex(int dd, int mm, int yy) {
+  static int chiOfDay(int dd, int mm, int yy) {
     return (_jdFromDate(dd, mm, yy) + 1) % 12;
   }
 
@@ -336,7 +353,7 @@ class LunarCalendar {
     return '${_canNames[(dayCan % 5) * 2]} Tý';
   }
 
-  /// Hourly time ranges for each của the 12 earthly-branch double-hours.
+  /// Hourly time ranges for each of the 12 earthly-branch double-hours.
   static const _hourRanges = [
     '23-1',
     '1-3',
@@ -369,15 +386,12 @@ class LunarCalendar {
     [1, 4, 6, 7, 10, 11], // Hợi
   ];
 
-  /// Good (giờ hoàng đạo) hours for a solar day: each entry is
-  /// "Chi (start-end h)", e.g. "Tý (23-1)".
-  static List<String> goodHours(int dd, int mm, int yy) {
-    final chi = _dayChiIndex(dd, mm, yy);
-    return [
-      for (final h in _goodHoursByDayChi[chi])
-        '${_chiNames[h]} (${_hourRanges[h]}h)',
-    ];
-  }
+  /// Good (giờ hoàng đạo) hours for a solar day: the chi index of each
+  /// double-hour and its clock range, e.g. (0, "23-1").
+  static List<({int chi, String range})> goodHours(int dd, int mm, int yy) => [
+    for (final h in _goodHoursByDayChi[chiOfDay(dd, mm, yy)])
+      (chi: h, range: _hourRanges[h]),
+  ];
 
   /// The 12 auspicious/inauspicious day stars in cycle order.
   static const _dayStars = [
@@ -404,7 +418,7 @@ class LunarCalendar {
     int lunarMonth,
   ) {
     final baseChi = ((lunarMonth - 1) % 6) * 2;
-    final dayChi = _dayChiIndex(dd, mm, yy);
+    final dayChi = chiOfDay(dd, mm, yy);
     final starIndex = (dayChi - baseChi + 12) % 12;
     final star = _dayStars[starIndex];
     return (isGood: star.$2, star: star.$1);
@@ -437,23 +451,28 @@ class LunarCalendar {
     'Kinh trập',
   ];
 
-  /// Solar term (tiết khí) name for a solar day.
-  static String solarTerm(int dd, int mm, int yy) {
+  /// Sun longitude in degrees at the end of a solar day, Vietnam time.
+  ///
+  /// The end rather than the start, because an almanac gives the whole day to
+  /// the term that begins on it, whatever the hour.
+  static double _sunLongitudeOfDay(int dd, int mm, int yy) {
     final jd = _jdFromDate(dd, mm, yy);
-    final longitude = _sunLongitude(jd - 0.5 - _timeZone / 24) / math.pi * 180;
-    final index = (longitude / 15).floor() % 24;
-    return _solarTerms[index < 0 ? index + 24 : index];
+    return _sunLongitude(jd + 0.5 - _timeZone / 24) / math.pi * 180;
   }
+
+  /// Solar term (tiết khí) name for a solar day.
+  static String solarTerm(int dd, int mm, int yy) =>
+      _solarTerms[(_sunLongitudeOfDay(dd, mm, yy) ~/ 15) % 24];
 
   /// Traditional tide strength (con nước) from the lunar day. Spring tides
   /// (nước rong / triều cường) cluster around new and full moon; neap tides
   /// (nước kém) around the quarters. This is a folk almanac approximation,
   /// not a location-specific tide prediction.
-  static String tideLabel(int lunarDay) {
+  static LunarTide tide(int lunarDay) {
     const spring = {30, 1, 2, 3, 15, 16, 17, 18};
     const neap = {7, 8, 9, 10, 22, 23, 24, 25};
-    if (spring.contains(lunarDay)) return 'Nước rong (triều cường)';
-    if (neap.contains(lunarDay)) return 'Nước kém';
-    return 'Nước trung bình';
+    if (spring.contains(lunarDay)) return LunarTide.spring;
+    if (neap.contains(lunarDay)) return LunarTide.neap;
+    return LunarTide.medium;
   }
 }

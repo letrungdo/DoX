@@ -6,12 +6,14 @@ import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/router/app_router.gr.dart';
 import 'package:do_x/screen/core/tab_reselect.mixin.dart';
 import 'package:do_x/utils/lunar_calendar.dart';
+import 'package:do_x/utils/vietnam_holidays.dart';
 import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/lunar_calendar_grid.dart';
+import 'package:do_x/widgets/lunar_day_details.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
-import 'package:do_x/widgets/surface/surface_scope.dart';
+import 'package:do_x/widgets/zodiac_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -59,10 +61,23 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
 
   void _goToToday() {
     final now = DateTime.now();
-    setState(() {
-      _selected = DateTime(now.year, now.month, now.day);
-      _focusedDay = _selected;
-    });
+    _select(DateTime(now.year, now.month, now.day));
+  }
+
+  void _select(DateTime day) => setState(() {
+    _selected = day;
+    _focusedDay = day;
+  });
+
+  /// Opens a day picked from below the calendar, bringing its details back
+  /// into view.
+  void _showDay(DateTime day) {
+    _select(day);
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
   }
 
   void _shiftMonth(int delta) {
@@ -78,7 +93,6 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
-      bottom: true,
       appBar: DoAppBar(
         title: l10n.lunarCalendar,
         actions: [
@@ -96,12 +110,18 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
         // Padding inside the cap, never around it: that is what keeps a card
         // here the same width as a card on any other page.
         child: Padding(
-          padding: Dimens.screenPadding,
+          // The page runs to the bottom edge; the inset goes after the last
+          // card so it can still be scrolled clear of the home indicator.
+          padding: Dimens.screenPadding.copyWith(
+            bottom: Dimens.pagePadding + MediaQuery.paddingOf(context).bottom,
+          ),
           child: Column(
             children: [
               _buildCalendarCard(context),
-              const SizedBox(height: 14),
-              _buildDetailCard(context, l10n),
+              const SizedBox(height: Dimens.cardSpacing),
+              LunarDayDetails(date: _selected),
+              const SizedBox(height: Dimens.cardSpacing),
+              _buildUpcomingCard(context),
             ],
           ),
         ).contentConstrainedBox(),
@@ -153,12 +173,26 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(
-                'Năm $canChiYear',
-                style: context.theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ExcludeSemantics(
+                    child: ZodiacIcon(
+                      chi: LunarCalendar.chiOfYear(lunar.year),
+                      size: Dimens.lunarZodiacInlineSize,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      context.l10n.lunarYearOf(canChiYear),
+                      style: context.theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -177,6 +211,8 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
       lastDay: _lastDay,
       focusedDay: _focusedDay,
       selectedDay: _selected,
+      showWeekNumbers: true,
+      showHolidays: true,
       onDaySelected: (selected, focused) {
         setState(() {
           _selected = DateTime(selected.year, selected.month, selected.day);
@@ -187,160 +223,78 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
     );
   }
 
-  Widget _buildDetailCard(BuildContext context, AppLocalizations l10n) {
+  Widget _buildUpcomingCard(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = context.theme.colorScheme;
     final localeName = Localizations.localeOf(context).toString();
-    final s = _selected;
-    final lunar = LunarCalendar.solarToLunar(s.day, s.month, s.year);
-    final canChiDay = LunarCalendar.canChiOfDay(s.day, s.month, s.year);
-    final canChiMonth = LunarCalendar.canChiOfMonth(lunar.month, lunar.year);
-    final canChiYear = LunarCalendar.canChiOfYear(lunar.year);
-    final leapSuffix = lunar.isLeap ? ' (${l10n.lunarLeapMonth})' : '';
-    final quality = LunarCalendar.dayQuality(
-      s.day,
-      s.month,
-      s.year,
-      lunar.month,
-    );
-    final canChiHour = LunarCalendar.canChiOfZiHour(s.day, s.month, s.year);
-    final solarTerm = LunarCalendar.solarTerm(s.day, s.month, s.year);
-    final tide = LunarCalendar.tideLabel(lunar.day);
-    final goodHours = LunarCalendar.goodHours(s.day, s.month, s.year);
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
 
     return AppCard(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _capitalize(DateFormat.yMMMMEEEEd(localeName).format(s)),
-              style: context.theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+      padding: Dimens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LunarSectionTitle(
+            icon: Icons.celebration_rounded,
+            title: l10n.lunarUpcoming,
+          ),
+          for (final (:date, :holiday) in VietnamHoliday.upcoming(now)) ...[
+            const SizedBox(height: Dimens.rowSpacing),
+            AppCard(
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              radius: Dimens.radiusControlSmall,
+              onTap: () => _showDay(date),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.lunarHolidayName(holiday.name),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: holiday.isDayOff(date.year)
+                                ? context.colors.danger
+                                : null,
+                          ),
+                        ),
+                        Text(
+                          _capitalize(DateFormat.yMEd(localeName).format(date)),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    // Counted in UTC, where every day is 24 hours long.
+                    l10n.lunarInDays(
+                      DateTime.utc(
+                        date.year,
+                        date.month,
+                        date.day,
+                      ).difference(today).inDays,
+                    ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.primary,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            _dayQualityBadge(context, l10n, quality.isGood, quality.star),
-            const Divider(height: 24),
-            _detailRow(
-              context,
-              l10n.lunarLunarDate,
-              'Ngày ${lunar.day} tháng ${lunar.month}$leapSuffix năm $canChiYear',
-              highlight: true,
-            ),
-            const SizedBox(height: 8),
-            _detailRow(context, l10n.lunarCanChiDay, canChiDay),
-            const SizedBox(height: 8),
-            _detailRow(context, l10n.lunarCanChiMonth, canChiMonth),
-            const SizedBox(height: 8),
-            _detailRow(context, l10n.lunarCanChiHour, canChiHour),
-            const SizedBox(height: 8),
-            _detailRow(context, l10n.lunarSolarTerm, solarTerm),
-            const SizedBox(height: 8),
-            _detailRow(context, l10n.lunarTide, tide),
-            const Divider(height: 24),
-            Row(
-              children: [
-                Icon(
-                  Icons.access_time_rounded,
-                  size: 18,
-                  color: scheme.primary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.lunarGoodHours,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [for (final h in goodHours) _hourChip(context, h)],
-            ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _dayQualityBadge(
-    BuildContext context,
-    AppLocalizations l10n,
-    bool isGood,
-    String star,
-  ) {
-    final scheme = context.theme.colorScheme;
-    final color = isGood ? scheme.primary : scheme.error;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: context.tintOnSurface(color, amount: 0.14),
-        borderRadius: BorderRadius.circular(Dimens.radiusPanel),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            isGood ? l10n.lunarGoodDay : l10n.lunarBadDay,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(star, style: TextStyle(color: color, fontSize: 12)),
         ],
       ),
-    );
-  }
-
-  Widget _hourChip(BuildContext context, String label) {
-    final scheme = context.theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: context.tintOnSurface(scheme.primary, amount: 0.14),
-        borderRadius: BorderRadius.circular(Dimens.radiusSmall),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12.5,
-          color: scheme.primary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  Widget _detailRow(
-    BuildContext context,
-    String label,
-    String value, {
-    bool highlight = false,
-  }) {
-    final scheme = context.theme.colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 96,
-          child: Text(label, style: TextStyle(color: scheme.onSurfaceVariant)),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
-              color: highlight ? scheme.primary : null,
-            ),
-          ),
-        ),
-      ],
     );
   }
 

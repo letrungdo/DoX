@@ -1,6 +1,7 @@
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/utils/lunar_calendar.dart';
+import 'package:do_x/utils/vietnam_holidays.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/focusable_tap.dart';
@@ -22,6 +23,8 @@ class LunarCalendarGrid extends StatelessWidget {
     required this.lastDay,
     required this.onDaySelected,
     required this.onPageChanged,
+    this.showWeekNumbers = false,
+    this.showHolidays = false,
   });
 
   final DateTime focusedDay;
@@ -32,6 +35,12 @@ class LunarCalendarGrid extends StatelessWidget {
   /// `(selectedDay, focusedDay)`, both solar.
   final void Function(DateTime selected, DateTime focused) onDaySelected;
   final ValueChanged<DateTime> onPageChanged;
+
+  /// Adds a leading column with the ISO week number of each row.
+  final bool showWeekNumbers;
+
+  /// Marks holidays with a dot, and prints the days off in red.
+  final bool showHolidays;
 
   /// A cell needs ~40dp for its two numbers; the rest is breathing room. Kept
   /// tight so six rows plus the header still fit a dialog on a short screen.
@@ -57,11 +66,24 @@ class LunarCalendarGrid extends StatelessWidget {
       daysOfWeekHeight: daysOfWeekHeight,
       startingDayOfWeek: StartingDayOfWeek.monday,
       headerVisible: false,
+      weekNumbersVisible: showWeekNumbers,
       availableGestures: AvailableGestures.horizontalSwipe,
       selectedDayPredicate: (day) => isSameDay(selectedDay, day),
       onDaySelected: onDaySelected,
       onPageChanged: onPageChanged,
       calendarBuilders: CalendarBuilders(
+        weekNumberBuilder: (context, week) => SizedBox(
+          width: Dimens.lunarWeekColumnWidth,
+          child: Center(
+            child: Text(
+              '$week',
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+              ),
+            ),
+          ),
+        ),
         dowBuilder: (context, day) {
           final label = _capitalize(DateFormat.E(localeName).format(day));
           return Center(
@@ -106,7 +128,12 @@ class LunarCalendarGrid extends StatelessWidget {
     // (which include mùng 1 & rằm) carry the month, even days show just the day.
     final showLunarMonth = lunar.day.isOdd;
 
-    final baseColor = isSunday ? scheme.error : scheme.onSurface;
+    final holidays = showHolidays
+        ? VietnamHoliday.of(date)
+        : const <VietnamHoliday>[];
+    final isDayOff = holidays.any((h) => h.isDayOff(date.year));
+
+    final baseColor = isSunday || isDayOff ? scheme.error : scheme.onSurface;
     final solarColor = isOutside ? baseColor.withValues(alpha: 0.3) : baseColor;
     // Mùng 1 & rằm stand out in red, like paper almanacs.
     final isSpecialLunar = lunar.day == 1 || lunar.day == 15;
@@ -128,45 +155,70 @@ class LunarCalendarGrid extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            '${date.day}',
-            style: TextStyle(
-              fontSize: 20,
-              // Tight line box on both numbers, no gap widget: most of what
-              // used to separate solar from lunar was the fonts' own leading.
-              height: 1.05,
-              fontWeight: isToday || isSelected
-                  ? FontWeight.w700
-                  : FontWeight.w500,
-              color: isSelected ? scheme.onPrimaryContainer : solarColor,
-            ),
-          ),
-          Text.rich(
-            TextSpan(
-              children: [
-                // Lunar day is emphasised; the month reads lighter beside it.
-                TextSpan(
-                  text: '${lunar.day}',
-                  style: TextStyle(
-                    fontWeight: isSpecialLunar
-                        ? FontWeight.w700
-                        : FontWeight.w600,
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Text(
+                '${date.day}',
+                style: TextStyle(
+                  fontSize: 20,
+                  // Tight line box on both numbers, no gap widget: most of what
+                  // used to separate solar from lunar was the fonts' own leading.
+                  height: 1.05,
+                  fontWeight: isToday || isSelected
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  color: isSelected ? scheme.onPrimaryContainer : solarColor,
+                ),
+              ),
+              if (holidays.isNotEmpty)
+                Positioned(
+                  top: 0,
+                  right:
+                      -Dimens.lunarHolidayDotSize - Dimens.lunarHolidayDotGap,
+                  child: Container(
+                    width: Dimens.lunarHolidayDotSize,
+                    height: Dimens.lunarHolidayDotSize,
+                    decoration: BoxDecoration(
+                      color: (isDayOff ? scheme.error : context.colors.info)
+                          .withValues(alpha: isOutside ? 0.4 : 1),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
-                if (showLunarMonth)
+            ],
+          ),
+          // Shrinks rather than wraps: "29/11" is wider than a cell on a small
+          // phone once the week column has taken its share.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  // Lunar day is emphasised; the month reads lighter beside it.
                   TextSpan(
-                    // "N" marks a leap month, so the two month sixes of a leap
-                    // year are told apart at a glance.
-                    text: '/${lunar.month}${lunar.isLeap ? 'N' : ''}',
-                    style: const TextStyle(fontWeight: FontWeight.w400),
+                    text: '${lunar.day}',
+                    style: TextStyle(
+                      fontWeight: isSpecialLunar
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                    ),
                   ),
-              ],
-            ),
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.05,
-              color: (isSelected ? scheme.onPrimaryContainer : lunarColor)
-                  .withValues(alpha: isOutside ? 0.4 : 1),
+                  if (showLunarMonth)
+                    TextSpan(
+                      // "N" marks a leap month, so the two month sixes of a leap
+                      // year are told apart at a glance.
+                      text: '/${lunar.month}${lunar.isLeap ? 'N' : ''}',
+                      style: const TextStyle(fontWeight: FontWeight.w400),
+                    ),
+                ],
+              ),
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.05,
+                color: (isSelected ? scheme.onPrimaryContainer : lunarColor)
+                    .withValues(alpha: isOutside ? 0.4 : 1),
+              ),
             ),
           ),
         ],

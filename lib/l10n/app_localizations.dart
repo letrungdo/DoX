@@ -752,6 +752,114 @@ abstract class AppLocalizations {
   /// **'Good hours'**
   String get lunarGoodHours;
 
+  /// No description provided for @lunarWeekNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week}'**
+  String lunarWeekNumber(int week);
+
+  /// No description provided for @lunarYearOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Year of {name}'**
+  String lunarYearOf(String name);
+
+  /// No description provided for @lunarFullDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}, month {month}{leap}'**
+  String lunarFullDate(int day, int month, String leap);
+
+  /// No description provided for @lunarOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Day officer'**
+  String get lunarOfficer;
+
+  /// No description provided for @lunarShouldDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Good for'**
+  String get lunarShouldDo;
+
+  /// No description provided for @lunarShouldAvoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid'**
+  String get lunarShouldAvoid;
+
+  /// No description provided for @lunarConflictAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicting sign'**
+  String get lunarConflictAge;
+
+  /// No description provided for @lunarTamNuong.
+  ///
+  /// In en, this message translates to:
+  /// **'Tam Nuong (unlucky)'**
+  String get lunarTamNuong;
+
+  /// No description provided for @lunarNguyetKy.
+  ///
+  /// In en, this message translates to:
+  /// **'Nguyet Ky (unlucky)'**
+  String get lunarNguyetKy;
+
+  /// No description provided for @lunarFolkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From the 12 day officers of the folk almanac, for reference only.'**
+  String get lunarFolkNote;
+
+  /// No description provided for @lunarDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get lunarDayOff;
+
+  /// No description provided for @lunarUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming holidays'**
+  String get lunarUpcoming;
+
+  /// No description provided for @lunarInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}'**
+  String lunarInDays(int days);
+
+  /// No description provided for @lunarTideName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, spring{Spring tide} neap{Neap tide} medium{Moderate tide} other{}}'**
+  String lunarTideName(String id);
+
+  /// No description provided for @lunarZodiacName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, rat{Rat} buffalo{Buffalo} tiger{Tiger} cat{Cat} dragon{Dragon} snake{Snake} horse{Horse} goat{Goat} monkey{Monkey} rooster{Rooster} dog{Dog} pig{Pig} other{}}'**
+  String lunarZodiacName(String id);
+
+  /// No description provided for @lunarOfficerName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, kien{Kiến (Establish)} tru{Trừ (Remove)} man{Mãn (Full)} binh{Bình (Balance)} dinh{Định (Stable)} chap{Chấp (Hold)} pha{Phá (Break)} nguy{Nguy (Danger)} thanh{Thành (Success)} thu{Thu (Receive)} khai{Khai (Open)} be{Bế (Close)} other{}}'**
+  String lunarOfficerName(String id);
+
+  /// No description provided for @lunarActivityName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, wedding{weddings} opening{opening a business} construction{breaking ground} travel{travel} contract{signing contracts} moving{moving house} newJob{starting a new job} study{starting studies} wealth{seeking wealth} worship{worship} medical{medical treatment} demolition{demolition} harvest{harvesting, collecting debts} storing{storing goods} planting{planting} reconcile{reconciliation} cleaning{cleaning} filling{filling and embanking} burial{burials} lawsuit{lawsuits, disputes} risky{risky ventures} other{}}'**
+  String lunarActivityName(String id);
+
+  /// No description provided for @lunarHolidayName.
+  ///
+  /// In en, this message translates to:
+  /// **'{id, select, newYear{New Year’s Day} studentsDay{Vietnamese Students’ Day} partyFounding{Communist Party Foundation Day} valentine{Valentine’s Day} doctorsDay{Vietnamese Doctors’ Day} womensDay{International Women’s Day} happinessDay{International Day of Happiness} youthUnion{Youth Union Foundation Day} bookDay{Vietnam Book Day} reunification{Reunification Day} labourDay{Labour Day} dienBienPhu{Dien Bien Phu Victory Day} pioneers{Young Pioneers Foundation Day} hoChiMinhBirthday{Ho Chi Minh’s Birthday} childrensDay{Children’s Day} pressDay{Vietnam Press Day} familyDay{Vietnamese Family Day} warInvalids{War Invalids and Martyrs’ Day} tradeUnion{Trade Union Foundation Day} augustRevolution{August Revolution Day} nationalDay{National Day} capitalLiberation{Capital Liberation Day} entrepreneursDay{Vietnamese Entrepreneurs’ Day} vietnameseWomensDay{Vietnamese Women’s Day} halloween{Halloween} lawDay{Vietnam Law Day} teachersDay{Vietnamese Teachers’ Day} cultureDay{Vietnamese Culture Day} nationalResistance{National Resistance Day} armyDay{People’s Army Foundation Day} christmasEve{Christmas Eve} christmas{Christmas Day} tetEve{Lunar New Year’s Eve} tet1{Lunar New Year (Day 1)} tet2{Lunar New Year (Day 2)} tet3{Lunar New Year (Day 3)} nguyenTieu{First Full Moon Festival} hanThuc{Cold Food Festival} hungKings{Hung Kings’ Commemoration Day} buddhaBirthday{Buddha’s Birthday} doanNgo{Doan Ngo Festival} thatTich{That Tich Festival} vuLan{Vu Lan Festival} midAutumn{Mid-Autumn Festival} kitchenGods{Kitchen Gods’ Day} other{}}'**
+  String lunarHolidayName(String id);
+
   /// No description provided for @rebootRouter.
   ///
   /// In en, this message translates to:
