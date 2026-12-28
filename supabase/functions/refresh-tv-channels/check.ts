@@ -31,6 +31,11 @@ export interface Verified {
    * then the only thing worth having is another link to try.
    */
   urls: string[];
+  /**
+   * The links that were tried and did not play, which may only be having a
+   * bad moment. Recordings are left out: waiting will not make them live.
+   */
+  failed: string[];
   checked: boolean;
 }
 
@@ -60,7 +65,12 @@ export async function check(
         // Out of time: the channel keeps its links in the order they were
         // ranked and goes out unverified rather than disappearing until the
         // next run.
-        results[index] = { channel, urls: channel.sources, checked: false };
+        results[index] = {
+          channel,
+          urls: channel.sources,
+          failed: [],
+          checked: false,
+        };
         continue;
       }
 
@@ -68,12 +78,15 @@ export async function check(
       // before reaching stays on as a spare, behind the one that played.
       let playing = "";
       const untried: string[] = [];
+      const failed: string[] = [];
       for (const [position, url] of channel.sources.entries()) {
-        if (await isPlaying(url, channel.headers)) {
+        const state = await probe(url, channel.headers);
+        if (state === "playing") {
           playing = url;
           untried.push(...channel.sources.slice(position + 1));
           break;
         }
+        if (state === "silent") failed.push(url);
         if (Date.now() > deadline) {
           untried.push(...channel.sources.slice(position + 1));
           break;
@@ -82,6 +95,7 @@ export async function check(
       results[index] = {
         channel,
         urls: playing === "" ? untried : [playing, ...untried],
+        failed,
         checked: true,
       };
     }
@@ -93,29 +107,40 @@ export async function check(
   return results;
 }
 
+/** What a link turned out to be: on air, a recording, or no answer. */
+type State = "playing" | "recorded" | "silent";
+
 /**
  * Whether [url] is a stream with video coming out of it right now.
  *
- * Three things have to hold, and only the last one is the interesting test: a
- * dead mirror passes the first two every time.
+ * It has to be a playlist, it has to still be running, and there has to be
+ * video behind it. A dead mirror passes the first two every time, and a
+ * recording passes the first and the last.
  */
-async function isPlaying(
+async function probe(
   url: string,
   headers: Record<string, string>,
-): Promise<boolean> {
+): Promise<State> {
   try {
     const manifest = await get(url, headers);
-    if (manifest === null || !manifest.body.startsWith("#EXTM3U")) return false;
+    if (manifest === null || !manifest.body.startsWith("#EXTM3U")) {
+      return "silent";
+    }
 
     // A master playlist lists other playlists rather than segments; the
     // stream is one step further down.
     const media = manifest.body.includes("#EXT-X-STREAM-INF")
       ? await followVariant(manifest, headers)
       : manifest;
-    if (media === null) return false;
+    if (media === null) return "silent";
+
+    // A playlist that says where it ends is a recording: a match clip, or a
+    // few minutes of a channel somebody saved. A channel on air has no end
+    // to write down.
+    if (media.body.includes("#EXT-X-ENDLIST")) return "recorded";
 
     const segments = uris(media);
-    if (segments.length === 0) return false;
+    if (segments.length === 0) return "silent";
 
     // The segment is the only thing that says the channel is on air. A
     // playlist someone committed to a repository a year ago still reads
@@ -125,10 +150,14 @@ async function isPlaying(
     // player would open with. The first is the fallback: on a stream with a
     // short window the newest segment can still be being written, and on a
     // stale playlist neither is there, which is the answer either way.
-    if (await hasBytes(segments[segments.length - 1], headers)) return true;
-    return segments.length > 1 && await hasBytes(segments[0], headers);
+    if (await hasBytes(segments[segments.length - 1], headers)) {
+      return "playing";
+    }
+    return segments.length > 1 && await hasBytes(segments[0], headers)
+      ? "playing"
+      : "silent";
   } catch {
-    return false;
+    return "silent";
   }
 }
 

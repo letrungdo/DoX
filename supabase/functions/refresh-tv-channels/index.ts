@@ -2,13 +2,14 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { rejectUnlessCron } from "../_shared/cron_auth.ts";
 import { curate, parsePlaylist } from "./playlist.ts";
 import { BROWSER_AGENT, check } from "./check.ts";
+import { keepRecent } from "./keep.ts";
 
 /**
  * Rebuilds the Vietnamese channel list, every other day.
  *
  * Two playlists go in — the curated `iptv-org` file and a community
  * collection that has everything it misses — and one list comes out, with
- * every channel on it verified to be playing right now.
+ * every channel on it verified to be playing now or within the last week.
  *
  * Verified is the whole point. A playlist of this size always carries dead
  * links, and nothing in the file says which: the worst of them still serve a
@@ -57,13 +58,29 @@ Deno.serve(async (req) => {
     const channels = curate(parsePlaylist(primary), parsePlaylist(extra));
     if (channels.length === 0) throw new Error("No channels parsed");
 
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    // Without this the run would drop every channel having a bad night, so a
+    // read that fails ends it here and leaves the list as it was.
+    const { data: current, error: readError } = await supabase
+      .from("tv_channels")
+      .select("slug, checked_at")
+      .eq("country_code", COUNTRY);
+    if (readError) throw readError;
+    const lastSeen = new Map<string, string>(
+      current.map((row) => [row.slug, row.checked_at]),
+    );
+
     const deadline = startedAt + CHECK_BUDGET_MS;
     const verified = await check(channels, deadline);
 
     const playing = verified.filter((entry) => entry.urls.length > 0);
     if (playing.length === 0) throw new Error("No channel is playing");
+    const listed = keepRecent(verified, lastSeen, new Date());
 
-    const rows = playing.map((entry, index) => ({
+    const rows = listed.map((entry, index) => ({
       slug: entry.channel.slug,
       name: entry.channel.name,
       url: entry.urls[0],
@@ -77,12 +94,9 @@ Deno.serve(async (req) => {
       is_intermittent: entry.channel.isIntermittent,
       headers: entry.channel.headers,
       sort_order: index,
+      checked_at: entry.checkedAt,
     }));
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
     const { error } = await supabase.rpc("replace_tv_channels", {
       p_country: COUNTRY,
       p_rows: rows,
@@ -93,6 +107,7 @@ Deno.serve(async (req) => {
       success: true,
       found: channels.length,
       playing: playing.length,
+      kept: listed.length - playing.length,
       unchecked: playing.filter((entry) => !entry.checked).length,
       seconds: Math.round((Date.now() - startedAt) / 1000),
     });

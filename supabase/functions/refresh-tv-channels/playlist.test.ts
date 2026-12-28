@@ -425,3 +425,35 @@ Deno.test("reads a category off the name, since the source files by network", ()
   // A local station says nothing about itself beyond being a channel.
   assertEquals(category("Cần Thơ 1"), "General");
 });
+
+Deno.test("a highlight clip is not a channel, however Vietnamese its title", () => {
+  // The collection files recorded match clips beside the channels, and says
+  // so only on the `#EXTGRP` line.
+  const channels = curate(
+    [],
+    parsePlaylist(`#EXTM3U
+#EXTINF:0,Ha Tinh - SLNA: Ruot duoi 4 ban hap dan (V-League) [Hiep 1]
+#EXTGRP:Highlight
+https://example.com/videoclip/hatinh_h1_720p.m3u8
+#EXTINF:-1,Hà Tĩnh TV
+https://example.com/hatinh/index.m3u8
+`),
+  );
+
+  assertEquals(channels.map((c) => c.name), ["Hà Tĩnh TV"]);
+});
+
+Deno.test("a group line does not leak into the entry after it", () => {
+  const entries = parsePlaylist(`#EXTM3U
+#EXTINF:0,Clip
+#EXTGRP:Highlight
+https://example.com/clip.m3u8
+#EXTINF:-1 group-title="News",ANTV
+#EXTGRP:Other
+https://example.com/antv.m3u8
+#EXTINF:-1,HTV7
+https://example.com/htv7.m3u8
+`);
+
+  assertEquals(entries.map((e) => e.groups), [["Highlight"], ["News"], []]);
+});

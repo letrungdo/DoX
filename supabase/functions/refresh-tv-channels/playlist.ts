@@ -101,6 +101,15 @@ export function parsePlaylist(content: string): Entry[] {
       continue;
     }
 
+    // The other way a playlist names an entry's group, on a line of its own.
+    // `group-title` wins when an entry has both.
+    if (line.startsWith("#EXTGRP:")) {
+      if (inEntry) {
+        attributes["group-title"] ||= line.slice("#EXTGRP:".length).trim();
+      }
+      continue;
+    }
+
     if (line.startsWith("#")) continue;
     if (!inEntry) continue;
 
@@ -315,8 +324,19 @@ function withSlug(taken: Set<string>) {
 /** Whether an entry of the collection has any business on the page. */
 export function isUsable(entry: Entry): boolean {
   return isPlayableStream(entry.url) && !isJunkName(entry.name) &&
+    !entry.groups.some((group) => CLIP_GROUP.test(group)) &&
     isVietnamese(entry);
 }
+
+/**
+ * The shelf the collection keeps recorded match clips on.
+ *
+ * A clip is titled in a sentence full of provinces — `Ha Tinh - SLNA: Ruot
+ * duoi 4 ban hap dan` — so by its name alone it is as Vietnamese as any
+ * local station. The checker would catch it as a recording, but not on a run
+ * that ends before reaching it, so it is turned away here as well.
+ */
+const CLIP_GROUP = /^highlights?$/i;
 
 /**
  * Only HLS, and only straight from a CDN.
