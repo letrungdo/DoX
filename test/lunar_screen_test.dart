@@ -54,6 +54,13 @@ void main() {
     expect(find.byType(ZodiacIcon), findsNWidgets(11));
   });
 
+  testWidgets('shows harmonious signs and the next solar term', (tester) async {
+    await pump(tester, LunarDayDetails(date: DateTime(2026, 12, 28)));
+
+    expect(find.text('Thìn, Thân, Sửu'), findsOneWidget);
+    expect(find.text('Tiểu hàn · 5/1/2027'), findsOneWidget);
+  });
+
   for (final locale in ['vi', 'en']) {
     testWidgets('fits a narrow phone with large text in $locale', (
       tester,

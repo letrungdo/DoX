@@ -456,13 +456,31 @@ class LunarCalendar {
   /// The end rather than the start, because an almanac gives the whole day to
   /// the term that begins on it, whatever the hour.
   static double _sunLongitudeOfDay(int dd, int mm, int yy) {
-    final jd = _jdFromDate(dd, mm, yy);
-    return _sunLongitude(jd + 0.5 - _timeZone / 24) / math.pi * 180;
+    final jde = _jdFromDate(dd, mm, yy) + 0.5 - _timeZone / 24;
+    // Terms follow the apparent sun, which aberration and nutation shift by
+    // up to 0.01° (15 minutes): enough to move a term that starts near
+    // midnight to the wrong day.
+    final node =
+        (125.04 - 1934.136 * (jde - 2451545.0) / 36525) * math.pi / 180;
+    final shift = -0.00569 - 0.00478 * math.sin(node);
+    return (_sunLongitude(jde) / math.pi * 180 + shift) % 360;
   }
 
   /// Solar term (tiết khí) name for a solar day.
   static String solarTerm(int dd, int mm, int yy) =>
       _solarTerms[(_sunLongitudeOfDay(dd, mm, yy) ~/ 15) % 24];
+
+  /// The first solar term to start after [date], and the day it starts.
+  static ({String name, DateTime date}) nextSolarTerm(DateTime date) {
+    final current = solarTerm(date.day, date.month, date.year);
+    var day = date;
+    String name;
+    do {
+      day = DateTime(day.year, day.month, day.day + 1);
+      name = solarTerm(day.day, day.month, day.year);
+    } while (name == current);
+    return (name: name, date: day);
+  }
 
   /// Traditional tide strength (con nước) from the lunar day. Spring tides
   /// (nước rong / triều cường) cluster around new and full moon; neap tides

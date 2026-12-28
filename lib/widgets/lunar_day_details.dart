@@ -175,7 +175,10 @@ class _AdviceCard extends StatelessWidget {
     final scheme = context.theme.colorScheme;
     final (d, m, y) = (date.day, date.month, date.year);
     final officer = DayOfficer.of(date);
-    final conflict = Almanac.conflictingChi(LunarCalendar.chiOfDay(d, m, y));
+    final dayChi = LunarCalendar.chiOfDay(d, m, y);
+    final conflict = Almanac.conflictingChi(dayChi);
+    final nextTerm = LunarCalendar.nextSolarTerm(date);
+    final localeName = Localizations.localeOf(context).toString();
 
     return AppCard(
       margin: EdgeInsets.zero,
@@ -208,14 +211,24 @@ class _AdviceCard extends StatelessWidget {
           ),
           _FactRow(
             label: l10n.lunarConflictAge,
-            value:
-                '${LunarCalendar.chiName(conflict)} '
-                '(${l10n.lunarZodiacName(Zodiac.ofChi(conflict).name)})',
+            value: LunarCalendar.chiName(conflict),
             chi: conflict,
+          ),
+          _FactRow(
+            label: l10n.lunarHarmoniousAges,
+            value: Almanac.harmoniousChis(dayChi)
+                .map(LunarCalendar.chiName)
+                .join(', '),
           ),
           _FactRow(
             label: l10n.lunarSolarTerm,
             value: LunarCalendar.solarTerm(d, m, y),
+          ),
+          _FactRow(
+            label: l10n.lunarNextSolarTerm,
+            value:
+                '${nextTerm.name} · '
+                '${DateFormat.yMd(localeName).format(nextTerm.date)}',
           ),
           _FactRow(
             label: l10n.lunarTide,

@@ -180,6 +180,14 @@ class Almanac {
   /// The branch opposite [chi], whose people the day is said to clash with.
   static int conflictingChi(int chi) => (chi + 6) % 12;
 
+  /// The branches said to get along with [chi]: the two that complete its
+  /// trio (tam hợp), then its partner (lục hợp).
+  static List<int> harmoniousChis(int chi) => [
+    (chi + 4) % 12,
+    (chi + 8) % 12,
+    (13 - chi) % 12,
+  ];
+
   static bool isTamNuong(int lunarDay) =>
       const {3, 7, 13, 18, 22, 27}.contains(lunarDay);
 

@@ -359,6 +359,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lunarSolarTerm => 'Tiết khí';
 
   @override
+  String get lunarNextSolarTerm => 'Tiết kế tiếp';
+
+  @override
   String get lunarTide => 'Con nước';
 
   @override
@@ -390,6 +393,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get lunarConflictAge => 'Tuổi xung';
+
+  @override
+  String get lunarHarmoniousAges => 'Tuổi hợp';
 
   @override
   String get lunarTamNuong => 'Tam nương';

@@ -358,6 +358,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lunarSolarTerm => 'Solar term';
 
   @override
+  String get lunarNextSolarTerm => 'Next solar term';
+
+  @override
   String get lunarTide => 'Tide';
 
   @override
@@ -389,6 +392,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lunarConflictAge => 'Conflicting sign';
+
+  @override
+  String get lunarHarmoniousAges => 'Harmonious signs';
 
   @override
   String get lunarTamNuong => 'Tam Nuong (unlucky)';

@@ -15,6 +15,39 @@ void main() {
       expect(LunarCalendar.solarTerm(19, 3, 2026), 'Kinh trập');
       expect(LunarCalendar.solarTerm(21, 3, 2026), 'Xuân phân');
     });
+
+    test('a term starting minutes after midnight keeps its own day', () {
+      // Sương giáng 2019 began at 00:20 on 24 October, Vietnam time.
+      expect(LunarCalendar.solarTerm(23, 10, 2019), 'Hàn lộ');
+      expect(LunarCalendar.solarTerm(24, 10, 2019), 'Sương giáng');
+    });
+
+    test('the next term is the following one, across a new year', () {
+      final before = LunarCalendar.nextSolarTerm(DateTime(2026, 12, 21));
+      expect(before.name, 'Đông chí');
+      expect(before.date, DateTime(2026, 12, 22));
+
+      // On the day a term starts, "next" already means the one after it.
+      final after = LunarCalendar.nextSolarTerm(DateTime(2026, 12, 22));
+      expect(after.name, 'Tiểu hàn');
+      expect(after.date, DateTime(2027, 1, 5));
+    });
+  });
+
+  test('harmonious signs are the tam hợp pair, then the lục hợp partner', () {
+    // Tý goes with Thìn and Thân, and pairs with Sửu.
+    expect(Almanac.harmoniousChis(0), [4, 8, 1]);
+    // Ngọ goes with Tuất and Dần, and pairs with Mùi.
+    expect(Almanac.harmoniousChis(6), [10, 2, 7]);
+    for (var chi = 0; chi < 12; chi++) {
+      final signs = Almanac.harmoniousChis(chi);
+      expect(signs.toSet(), hasLength(3));
+      expect(signs, isNot(contains(chi)));
+      expect(signs, isNot(contains(Almanac.conflictingChi(chi))));
+      for (final other in signs) {
+        expect(Almanac.harmoniousChis(other), contains(chi));
+      }
+    }
   });
 
   group('day officer', () {

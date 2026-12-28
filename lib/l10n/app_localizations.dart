@@ -740,6 +740,12 @@ abstract class AppLocalizations {
   /// **'Solar term'**
   String get lunarSolarTerm;
 
+  /// No description provided for @lunarNextSolarTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Next solar term'**
+  String get lunarNextSolarTerm;
+
   /// No description provided for @lunarTide.
   ///
   /// In en, this message translates to:
@@ -793,6 +799,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conflicting sign'**
   String get lunarConflictAge;
+
+  /// No description provided for @lunarHarmoniousAges.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmonious signs'**
+  String get lunarHarmoniousAges;
 
   /// No description provided for @lunarTamNuong.
   ///
