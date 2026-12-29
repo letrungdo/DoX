@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:do_x/extensions/double_extensions.dart';
 import 'package:do_x/model/fx/jpy_source.dart';
 import 'package:do_x/model/fx/gold_model.dart';
@@ -62,15 +60,12 @@ class NewsViewModel extends CoreViewModel with CoinChartMixin {
   @override
   void initState() {
     super.initState();
-    socketService.connect(context);
+    socketService.acquire(this, context);
   }
 
   @override
   void dispose() {
-    // On macOS, we keep the socket alive for the status bar
-    if (!Platform.isMacOS) {
-      socketService.disconnect();
-    }
+    socketService.release(this);
     super.dispose();
   }
 

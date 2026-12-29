@@ -181,6 +181,17 @@ class _MovieDetailScreenState
   VoidCallback? _videoValueListener;
   int _controllerGeneration = 0;
 
+  /// Bumped whenever the viewer (or auto-next) asks for something else to play.
+  /// Whatever was still loading or recovering for an older request finds it
+  /// moved on and gives way.
+  int _playRequest = 0;
+
+  /// What the live controller is playing. The selection moves on as soon as
+  /// another episode is asked for, while this one still runs — its position
+  /// must not be saved under the new name.
+  String? _playingEpisodeName;
+  String? _playingServerName;
+
   bool _isSpeedBoosted = false;
   Offset? _doubleTapPosition;
 
@@ -351,6 +362,7 @@ class _MovieDetailScreenState
     }
     if (oldWidget.movieId != widget.movieId ||
         oldWidget.movieUrl != widget.movieUrl) {
+      _playRequest++;
       unawaited(_detachAndDisposeController());
       () async {
         await _vm.init(
@@ -420,11 +432,15 @@ class _MovieDetailScreenState
   }
 
   Future<void> _refreshDetail() async {
+    final hadDetail = _vm.detail != null;
     await _vm.init(
       widget.movieUrl,
       widget.movieId,
       initialMovie: widget.initialMovie,
     );
+    if (!mounted || hadDetail) return;
+    // The first load had failed, so nothing has started the film yet.
+    if (_shouldAutoPlay) unawaited(_playEpisode(_vm.selectedEpisode!));
   }
 
   Future<void> _recordWatched({int? positionSeconds}) async {
@@ -433,7 +449,12 @@ class _MovieDetailScreenState
       widget.movieUrl,
       widget.initialMovie,
     );
-    await _vm.recordWatched(movie, positionSeconds: positionSeconds);
+    await _vm.recordWatched(
+      movie,
+      episodeName: _playingEpisodeName,
+      serverName: _playingServerName,
+      positionSeconds: positionSeconds,
+    );
   }
 
   /// Holds the screen awake while the film runs, and hands it back the moment
@@ -486,6 +507,12 @@ class _MovieDetailScreenState
   }) async {
     final generation = ++_controllerGeneration;
     final l10n = AppLocalizations.of(context);
+    final episodeName = isRecovery
+        ? _playingEpisodeName
+        : _vm.selectedEpisode?.name;
+    final serverName = isRecovery
+        ? _playingServerName
+        : _vm.selectedServer?.name;
 
     // Cancel progress timer before switching controllers
     _progressTimer?.cancel();
@@ -518,16 +545,14 @@ class _MovieDetailScreenState
       await controller.setVolume(_volume);
 
       Duration? initialSeek = seekTo;
-      final libraryState = _vm.libraryState;
-      if (initialSeek == null && libraryState != null) {
-        if (_vm.selectedEpisode?.name == libraryState.lastEpisodeName &&
-            _vm.selectedServer?.name == libraryState.lastServerName) {
-          final seconds = libraryState.lastPositionSeconds ?? 0;
-          if (seconds > 5) {
-            initialSeek = Duration(seconds: seconds);
-          }
-        }
-      }
+      initialSeek ??= resumePositionFor(
+        _vm.savedPosition(
+          widget.movieId,
+          episodeName: episodeName,
+          serverName: serverName,
+        ),
+        controller.value.duration,
+      );
 
       // Seek and play go out together. Awaiting the seek first made the
       // platform player fill its buffer at the target and only then start,
@@ -553,6 +578,10 @@ class _MovieDetailScreenState
         unawaited(oldController.dispose());
       }
 
+      // The end is reported several times over, and only the first may move on:
+      // each further one would skip another episode.
+      var hasAdvanced = false;
+
       void videoValueListener() {
         if (!mounted ||
             generation != _controllerGeneration ||
@@ -576,15 +605,19 @@ class _MovieDetailScreenState
         // Auto play next episode when current one ends
         final duration = controller.value.duration;
         final position = controller.value.position;
-        if (duration > Duration.zero &&
-            position >= duration &&
-            !controller.value.isPlaying &&
-            !_vm.isTransitioningEpisode) {
-          _playNextEpisode();
+        final isPlaying = controller.value.isPlaying;
+        final hasEnded =
+            duration > Duration.zero && position >= duration && !isPlaying;
+        if (hasEnded && (hasAdvanced || _hasNextEpisode)) {
+          if (!hasAdvanced) {
+            hasAdvanced = true;
+            _playNextEpisode();
+          }
           return;
         }
+        // Played again from an earlier point: its end counts once more.
+        if (isPlaying && position < duration) hasAdvanced = false;
 
-        final isPlaying = controller.value.isPlaying;
         if (isPlaying != _isPlaying) {
           setState(() => _isPlaying = isPlaying);
           unawaited(_setWakelock(isPlaying));
@@ -603,6 +636,8 @@ class _MovieDetailScreenState
       setState(() {
         _videoController = controller;
         _videoValueListener = videoValueListener;
+        _playingEpisodeName = episodeName;
+        _playingServerName = serverName;
         _isPlaying = true;
       });
       _buffering.value = controller.value.isBuffering;
@@ -615,7 +650,7 @@ class _MovieDetailScreenState
       }
       _startProgressTimer();
       _startWatchdog();
-      unawaited(_recordWatched());
+      unawaited(_recordWatched(positionSeconds: initialSeek?.inSeconds ?? 0));
       // Off the critical path: playback is already running, the quality menu
       // just fills in behind it.
       unawaited(_vm.loadNativeVideoTracks(controller));
@@ -686,7 +721,15 @@ class _MovieDetailScreenState
     final l10n = AppLocalizations.of(context);
     _watchdogTimer?.cancel();
     _progressTimer?.cancel();
-    final resumeFrom = controller.value.position;
+    // An errored controller has had its value replaced, position included, so
+    // the watchdog's last reading is where the film really was.
+    final resumeFrom = controller.value.hasError
+        ? _watchdogPosition
+        : controller.value.position;
+    final request = _playRequest;
+    if (resumeFrom > Duration.zero) {
+      unawaited(_recordWatched(positionSeconds: resumeFrom.inSeconds));
+    }
 
     _isRecovering = true;
     try {
@@ -695,12 +738,15 @@ class _MovieDetailScreenState
         // rate-limiting comes back only if we stop hammering it.
         if (_recoveryAttempts > 0) {
           await Future.delayed(Duration(seconds: _recoveryAttempts));
-          if (!mounted) return;
+          if (!mounted || request != _playRequest) return;
         }
         _recoveryAttempts++;
         if (await _initVideoPlayer(url, seekTo: resumeFrom, isRecovery: true)) {
           return;
         }
+        // Not a failure: something else was picked meanwhile, and retrying the
+        // old stream would take the player back from it.
+        if (request != _playRequest) return;
       }
       if (!mounted) return;
       await _detachAndDisposeController();
@@ -766,6 +812,7 @@ class _MovieDetailScreenState
     if (targetUrl == null) return;
     final currentPos = _videoController?.value.position;
     _vm.setSelectedQuality(quality);
+    _playRequest++;
     await _initVideoPlayer(targetUrl, seekTo: currentPos);
   }
 
@@ -803,13 +850,20 @@ class _MovieDetailScreenState
   }
 
   Future<void> _playEpisode(MovieEpisode episode, {Duration? seekTo}) async {
+    final request = ++_playRequest;
+    final playing = _videoController?.value;
+    if (playing != null && playing.isInitialized) {
+      unawaited(_recordWatched(positionSeconds: playing.position.inSeconds));
+    }
     final streamUrl = await _vm.prepareEpisode(
       episode,
       widget.movieId,
       widget.movieUrl,
     );
+    if (!mounted || request != _playRequest) return;
     if (streamUrl != null && streamUrl.isNotEmpty) {
       final url = await _vm.getStreamUrlForMaster(streamUrl);
+      if (!mounted || request != _playRequest) return;
       if (url != null) {
         await _initVideoPlayer(url, seekTo: seekTo);
       }
@@ -1139,12 +1193,14 @@ class _MovieDetailScreenState
   /// Loads the stream again — the episode picked, or the whole film when
   /// there is none. The remote goes back to the picture first: the button
   /// is about to give way to the spinner, and the focus with it.
-  void _reloadStream() {
+  Future<void> _reloadStream() async {
     if (_loadStreamFocusNode.hasFocus) _videoFocusNode.requestFocus();
     if (_vm.selectedEpisode != null) {
-      _playEpisode(_vm.selectedEpisode!);
+      await _playEpisode(_vm.selectedEpisode!);
     } else {
-      _vm.loadDetail(widget.movieUrl, widget.movieId, force: true);
+      await _vm.loadDetail(widget.movieUrl, widget.movieId, force: true);
+      if (!mounted) return;
+      if (_shouldAutoPlay) await _playEpisode(_vm.selectedEpisode!);
     }
   }
 

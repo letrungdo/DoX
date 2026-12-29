@@ -173,6 +173,7 @@ class MovieViewModel extends CoreViewModel {
           searchQuery: _searchQuery,
           page: _currentPage,
           onBatch: publishLibraryBatch,
+          isCancelled: () => isDispose || generation != _loadGeneration,
         );
       }
       if (_collection == MovieCollection.favorites) {
@@ -180,6 +181,7 @@ class MovieViewModel extends CoreViewModel {
           searchQuery: _searchQuery,
           page: _currentPage,
           onBatch: publishLibraryBatch,
+          isCancelled: () => isDispose || generation != _loadGeneration,
         );
       }
       if (_searchQuery.isNotEmpty) {
@@ -305,6 +307,7 @@ class MovieViewModel extends CoreViewModel {
           searchQuery: _searchQuery,
           page: _currentPage,
           onBatch: publishLibraryBatch,
+          isCancelled: () => isDispose || generation != _loadGeneration,
         );
       }
       if (_collection == MovieCollection.favorites) {
@@ -312,6 +315,7 @@ class MovieViewModel extends CoreViewModel {
           searchQuery: _searchQuery,
           page: _currentPage,
           onBatch: publishLibraryBatch,
+          isCancelled: () => isDispose || generation != _loadGeneration,
         );
       }
       if (_searchQuery.isNotEmpty) {

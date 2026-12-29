@@ -1,3 +1,4 @@
+import 'package:do_x/extensions/date_extensions.dart';
 import 'package:do_x/model/chicken/batch_sale.dart';
 import 'package:do_x/model/chicken/cock_sale.dart';
 import 'package:do_x/model/chicken/expense.dart';
@@ -79,7 +80,8 @@ class ChickenBatch with TimestampedRecord<ChickenBatch> {
 
   int get soldQuantity => sales.fold(0, (sum, item) => sum + item.quantity);
 
-  int get remainingQuantity => quantity - soldQuantity - deadQuantity - keptQuantity;
+  int get remainingQuantity =>
+      quantity - soldQuantity - deadQuantity - keptQuantity;
 
   DateTime? get lastSaleDate => sales.isEmpty
       ? null
@@ -108,8 +110,11 @@ class ChickenBatch with TimestampedRecord<ChickenBatch> {
   int get ageInDays {
     // Once the batch is sold out, its age freezes at the last sale date.
     final referenceDate =
-        (remainingQuantity <= 0 ? lastSaleDate : null) ?? DateTime.now();
-    return referenceDate.difference(_hatchDate).inDays;
+        (remainingQuantity <= 0 ? lastSaleDate : null) ??
+        // Midnight, like the stored dates: with the time of day left in, a
+        // hatch date of tomorrow truncates to 0 days and reads as hatched.
+        DateTime.now().dateOnly;
+    return ageInDaysAt(referenceDate);
   }
 
   @override

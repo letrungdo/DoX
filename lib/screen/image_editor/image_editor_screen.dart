@@ -206,18 +206,22 @@ class _ImageEditorScreenState
   /// thing an editor must never do quietly.
   Future<void> _selectTool(_EditorTool tool) async {
     if (tool == _tool) return;
-    if (_tool == _EditorTool.draw && _hasDrawing) {
-      final l10n = context.l10n;
-      final discard = await showAppConfirmDialog(
-        context,
-        title: l10n.discardDrawing,
-        message: l10n.discardDrawingMessage,
-        confirmText: l10n.discard,
-        isDestructive: true,
-      );
-      if (!discard || !mounted) return;
-    }
+    if (!await _confirmDiscardDrawing()) return;
     _setTool(tool);
+  }
+
+  /// True when nothing is drawn, or the user agrees to lose what is.
+  Future<bool> _confirmDiscardDrawing() async {
+    if (_tool != _EditorTool.draw || !_hasDrawing) return true;
+    final l10n = context.l10n;
+    final discard = await showAppConfirmDialog(
+      context,
+      title: l10n.discardDrawing,
+      message: l10n.discardDrawingMessage,
+      confirmText: l10n.discard,
+      isDestructive: true,
+    );
+    return discard && mounted;
   }
 
   void _setTool(_EditorTool tool) {
@@ -339,6 +343,7 @@ class _ImageEditorScreenState
   }
 
   Future<void> _pick(ImageSource source) async {
+    if (!await _confirmDiscardDrawing()) return;
     _setTool(_EditorTool.adjust);
     await vm.pickImage(source);
   }
@@ -392,9 +397,14 @@ class _ImageEditorScreenState
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
+    // What is on screen is what gets saved, strokes not yet applied included.
+    if (_hasDrawing) {
+      await _applyDrawing();
+      if (!mounted || _hasDrawing) return;
+    }
     final box = _saveButtonKey.currentContext?.findRenderObject() as RenderBox?;
-    vm.save(
+    await vm.save(
       origin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
     );
   }

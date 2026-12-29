@@ -4,6 +4,7 @@ import 'package:do_x/services/notification_service.dart';
 import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/services/supabase_service.dart';
 import 'package:do_x/utils/logger.dart';
+import 'package:do_x/view_model/app_view_model.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -230,8 +231,7 @@ class PushNotificationService {
   }
 
   String get _languageCode =>
-      storageService.getLocale() ??
-      PlatformDispatcher.instance.locale.languageCode;
+      storageService.getLocale() ?? AppViewModel.defaultLocale.languageCode;
 }
 
 final pushNotificationService = PushNotificationService();

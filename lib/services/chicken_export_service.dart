@@ -34,6 +34,8 @@ class ChickenExportService {
     'name': batch.name,
     'incubationDate': _date(batch.incubationDate),
     'quantity': batch.quantity,
+    if (batch.deadQuantity != 0) 'deadQuantity': batch.deadQuantity,
+    if (batch.keptQuantity != 0) 'keptQuantity': batch.keptQuantity,
     if (batch.actualHatchDate != null)
       'actualHatchDate': _date(batch.actualHatchDate!),
     if (batch.sales.isNotEmpty) 'sales': batch.sales.map(_batchSale).toList(),

@@ -7,6 +7,7 @@ import 'package:do_x/model/chicken/cock_sale.dart';
 import 'package:do_x/model/chicken/expense.dart';
 import 'package:do_x/model/chicken/pending_op.dart';
 import 'package:do_x/repository/chicken_repository.dart';
+import 'package:do_x/services/chicken_sync_queue.dart';
 import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/view_model/chicken_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -803,6 +804,79 @@ void main() {
       vm.dispose();
     });
 
+    test('queued updates to different columns of one row both land', () async {
+      final queue = ChickenSyncQueue()..restore('user-1');
+      PendingOp update(Map<String, dynamic> payload) => PendingOp(
+        action: PendingOpAction.update,
+        target: 'vaccinations',
+        rowId: 'vac-1',
+        payload: payload,
+      );
+      queue.add([
+        update({'scheduled_date': '2026-08-01'}),
+        update({'is_completed': true}),
+      ], 'user-1');
+
+      final sent = <String, dynamic>{};
+      await queue.drain(
+        (op) async => sent.addAll(op.payload),
+        isOffline: (_) => false,
+      );
+      expect(sent, {'scheduled_date': '2026-08-01', 'is_completed': true});
+    });
+
+    test(
+      'an edit queued while its predecessor is being sent survives',
+      () async {
+        final queue = ChickenSyncQueue()..restore('user-1');
+        PendingOp update(int amount) => PendingOp(
+          action: PendingOpAction.update,
+          target: 'expenses',
+          rowId: 'expense-1',
+          payload: {'amount': amount},
+        );
+        queue.add([update(1)], 'user-1');
+
+        final gate = Completer<void>();
+        final sent = <Object?>[];
+        final draining = queue.drain((op) async {
+          sent.add(op.payload['amount']);
+          if (sent.length == 1) await gate.future;
+        }, isOffline: (_) => false);
+        queue.add([update(2)], 'user-1');
+        gate.complete();
+        await draining;
+
+        expect(sent, [1, 2]);
+      },
+    );
+
+    test('a load started during a save waits for the save to land', () async {
+      final (vm, repository) = await loadedVm();
+      repository.applyDelay = const Duration(milliseconds: 20);
+      final sale = _cockSale();
+
+      final saving = vm.addGlobalCockSale(sale);
+      final loading = vm.loadData(sections: {ChickenSection.globalCockSales});
+      // The server only returns the sale once the write has committed.
+      unawaited(saving.then((_) => repository.globalCockSales = [sale]));
+      await Future.wait([saving, loading]);
+
+      expect(vm.globalCockSales.map((s) => s.id), [sale.id]);
+      vm.dispose();
+    });
+
+    test('an export that could not be refreshed fails', () async {
+      final (vm, repository) = await loadedVm();
+      repository.goOffline();
+      await expectLater(vm.exportToJson(), throwsA(isA<StateError>()));
+
+      // With an edit still queued, the refresh is skipped altogether.
+      await vm.addExpense('batch-1', _expense());
+      await expectLater(vm.exportToJson(), throwsA(isA<StateError>()));
+      vm.dispose();
+    });
+
     test('bulk actions refuse to run on top of unsynced changes', () async {
       final (vm, repository) = await loadedVm();
       repository.goOffline();
@@ -1001,11 +1075,9 @@ void main() {
       repository.batches = [batchIn(2020)];
       await vm.loadData(sections: {ChickenSection.batches});
 
-      expect(
-        vm.batches.map((b) => b.id),
-        ['batch-2020'],
-        reason: 'asking for every year makes the answer authoritative',
-      );
+      expect(vm.batches.map((b) => b.id), [
+        'batch-2020',
+      ], reason: 'asking for every year makes the answer authoritative');
       vm.dispose();
     });
 

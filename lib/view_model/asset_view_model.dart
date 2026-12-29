@@ -439,8 +439,10 @@ class AssetViewModel extends CoreViewModel {
       _fxService.getFxRates(),
     ]);
 
-    if (marketResults[0].data is List<GoldSymbol>?) {
-      _goldPrices = (marketResults[0].data as List<GoldSymbol>?) ?? [];
+    // A failed fetch comes back null: keep the last good table, or the gold is
+    // valued at what it was bought for.
+    if (marketResults[0].data case final List<GoldSymbol> prices) {
+      _goldPrices = prices;
     }
     if (marketResults[1].data is Map<String, double>) {
       final rates = marketResults[1].data as Map<String, double>;

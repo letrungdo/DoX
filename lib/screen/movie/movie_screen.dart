@@ -1487,6 +1487,9 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     if (cached != null && identical(_detailScreenMovie, movie)) return cached;
     _detailScreenMovie = movie;
     return _detailScreen = ChangeNotifierProvider(
+      // One player per film. Reused for the next one, it would carry this
+      // film's episode and server over, and drop the position reached in it.
+      key: ValueKey(movie.id),
       create: (_) => MovieDetailViewModel(),
       child: MovieDetailScreen(
         movieUrl: movie.url,
@@ -1502,7 +1505,12 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
           immersiveMode.value = isFullScreen;
           setState(() => _isDetailFullScreen = isFullScreen);
         },
-        onRelatedMovieTap: (related) => setState(() => _playingMovie = related),
+        onRelatedMovieTap: (related) => setState(() {
+          _playingMovie = related;
+          // The next film's page starts out of full screen.
+          _isDetailFullScreen = false;
+          immersiveMode.value = false;
+        }),
         onClose: () => unawaited(_closeOverlay()),
         // Null takes the minimise button out of the header and the drag off
         // the player, so a television is not shown a way in to something it

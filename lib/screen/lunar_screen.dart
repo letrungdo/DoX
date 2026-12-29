@@ -31,6 +31,10 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
   late DateTime _focusedDay;
   late DateTime _selected;
   final _scrollController = ScrollController();
+  late final AppLifecycleListener _lifecycleListener;
+
+  /// The day the page last took for today, to notice when it has changed.
+  late DateTime _today;
 
   static final _firstDay = DateTime(2000);
   static final _lastDay = DateTime(2100, 12, 31);
@@ -41,6 +45,8 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
     final now = DateTime.now();
     _selected = DateTime(now.year, now.month, now.day);
     _focusedDay = _selected;
+    _today = _selected;
+    _lifecycleListener = AppLifecycleListener(onResume: _rollOverToday);
     // The overlay cannot take an entry while this page is still building.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _celebrate(_selected);
@@ -49,6 +55,7 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
 
   @override
   void dispose() {
+    _lifecycleListener.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -63,6 +70,20 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
   /// back to today.
   @override
   Future<void> onTabRefresh() async => _goToToday();
+
+  /// The app is often reopened days later with this page still alive. A page
+  /// resting on today follows it; a day the user picked stays picked.
+  void _rollOverToday() {
+    final today = DateUtils.dateOnly(DateTime.now());
+    if (today == _today) return;
+    setState(() {
+      if (_selected == _today) {
+        _selected = today;
+        _focusedDay = today;
+      }
+      _today = today;
+    });
+  }
 
   void _goToToday() {
     final now = DateTime.now();

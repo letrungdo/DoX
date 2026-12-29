@@ -57,6 +57,13 @@ class _AssetScreenState extends ScreenState<AssetScreen, AssetViewModel>
     super.dispose();
   }
 
+  /// The summary page shares this view model and points its context at itself,
+  /// so it has to be pointed back afterwards or a failed save shows no toast.
+  Future<void> _openSummary() async {
+    await context.pushRoute(AssetSummaryRoute(assetVm: vm));
+    if (mounted) vm.setCurrentContext(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -72,7 +79,7 @@ class _AssetScreenState extends ScreenState<AssetScreen, AssetViewModel>
             icon: Icons.account_balance_wallet_rounded,
             tooltip: l10n.assetSummary,
             size: 34,
-            onPressed: () => context.pushRoute(AssetSummaryRoute(assetVm: vm)),
+            onPressed: _openSummary,
           ),
         ],
         bottom: TabBar(

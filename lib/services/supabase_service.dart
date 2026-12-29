@@ -33,6 +33,11 @@ Future<bool> recoverExpiredSupabaseSession() async {
   try {
     await supabase.auth.refreshSession();
     return true;
+  } on AuthRetryableFetchException catch (e, st) {
+    // The server was never reached, which says nothing about the session.
+    // Signing out here would log a user out for opening the app offline.
+    logger.d('Supabase session refresh unreachable', error: e, stackTrace: st);
+    return false;
   } on Object catch (e, st) {
     logger.d('Supabase session refresh failed', error: e, stackTrace: st);
     // The refresh token is spent too, so there is no session to be had. Drop
@@ -50,6 +55,7 @@ Future<bool> recoverExpiredSupabaseSession() async {
 
 /// Whether [error] is the server refusing a token rather than the request.
 bool isExpiredSessionError(Object error) {
+  if (error is AuthRetryableFetchException) return false;
   if (error is AuthException) return true;
   if (error is! PostgrestException) return false;
   // Reported two ways depending on how far the request got: as the code

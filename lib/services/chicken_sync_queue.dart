@@ -23,6 +23,10 @@ class ChickenSyncQueue {
 
   final List<PendingOp> _ops = [];
 
+  /// The op [drain] is sending right now. An edit made meanwhile must queue
+  /// behind it: replacing it would drop the edit when the send completes.
+  PendingOp? _sending;
+
   String? _userId;
 
   int get length => _ops.length;
@@ -63,7 +67,9 @@ class ChickenSyncQueue {
       // Editing the same record again before anything else is queued replaces
       // the earlier write instead of stacking on it — toggling a vaccination
       // ten times offline is one update, not ten.
-      if (_ops.isNotEmpty && _ops.last.supersededBy(op)) {
+      if (_ops.isNotEmpty &&
+          !identical(_ops.last, _sending) &&
+          _ops.last.supersededBy(op)) {
         _ops[_ops.length - 1] = op;
         continue;
       }
@@ -93,16 +99,19 @@ class ChickenSyncQueue {
     var discarded = 0;
     while (_ops.isNotEmpty) {
       final op = _ops.first;
+      _sending = op;
       try {
         await apply(op);
       } catch (e) {
         if (isOffline(e)) return discarded;
         logger.e('dropping rejected offline change ($op)', error: e);
         discarded++;
+      } finally {
+        _sending = null;
       }
       // Persist per op, not once at the end: if the app dies mid-drain the
       // queue on disk must not still hold writes the server already took.
-      _ops.removeAt(0);
+      _ops.remove(op);
       _persist();
     }
     return discarded;

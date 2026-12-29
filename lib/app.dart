@@ -43,8 +43,6 @@ class _MyAppState extends State<MyApp> {
     chickenVm.initState();
     _notificationRouting.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      webSocketService
-          .connect(); // Ensure socket connects immediately on app launch
       macOSStatusBarService.init(webSocketService);
     });
   }

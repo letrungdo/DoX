@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/services/temp_file_service.dart';
 import 'package:do_x/widgets/loading.dart';
@@ -10,6 +10,7 @@ import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:easy_video_editor/easy_video_editor.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image/image.dart' as img;
 import 'package:video_editor/video_editor.dart';
@@ -163,6 +164,14 @@ class _TrimmerScreenState extends State<TrimmerScreen> {
     return reduced;
   }
 
+  Uint8List _encodeRotated(img.Image image) {
+    // Clockwise here, counter-clockwise in the controller.
+    final angle = -_controller.rotation;
+    return img.encodeJpg(
+      angle == 0 ? image : img.copyRotate(image, angle: angle),
+    );
+  }
+
   Future<String?> _trimVideo({
     VideoResolution resolution = VideoResolution.p720,
   }) async {
@@ -171,6 +180,8 @@ class _TrimmerScreenState extends State<TrimmerScreen> {
         startTimeMs: _controller.startTrim.inMilliseconds, //
         endTimeMs: _controller.endTrim.inMilliseconds,
       );
+      final rotation = _exportRotation;
+      if (rotation != null) editor.rotate(degree: rotation);
       // Center-crop to a 1:1 square to match MyLife's square format.
       editor.crop(aspectRatio: VideoAspectRatio.ratio1x1);
       // Compress on all platforms: iOS-trimmed videos at full resolution can be
@@ -186,6 +197,15 @@ class _TrimmerScreenState extends State<TrimmerScreen> {
       _showErrorSnackBar("Error on export video :(");
     }
     return null;
+  }
+
+  /// The turn picked on screen, as the export wants it. The controller counts
+  /// counter-clockwise; the exporter does too on Android, but clockwise on iOS.
+  RotationDegree? get _exportRotation {
+    final degrees = defaultTargetPlatform == TargetPlatform.android
+        ? _controller.rotation
+        : (360 - _controller.rotation) % 360;
+    return RotationDegree.values.firstWhereOrNull((e) => e.value == degrees);
   }
 
   Future<Uint8List?> _getThumbnail() async {
@@ -207,7 +227,7 @@ class _TrimmerScreenState extends State<TrimmerScreen> {
       // No crop selected -> return the thumbnail as-is.
       if (_controller.minCrop <= minOffset &&
           _controller.maxCrop >= maxOffset) {
-        return data;
+        return _controller.rotation == 0 ? data : _encodeRotated(image);
       }
 
       // crop fractions (0..1) applied to the ACTUAL decoded image size, clamped to bounds.
@@ -229,7 +249,7 @@ class _TrimmerScreenState extends State<TrimmerScreen> {
               .clamp(1, image.height - y);
 
       final cropped = img.copyCrop(image, x: x, y: y, width: w, height: h);
-      return Uint8List.fromList(img.encodeJpg(cropped));
+      return _encodeRotated(cropped);
     } catch (e) {
       debugPrint('TrimmerScreen getThumbnail failed: $e');
       _showErrorSnackBar("Error on cover exportation :(");

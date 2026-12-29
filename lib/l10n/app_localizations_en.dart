@@ -902,6 +902,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revokeAccess => 'Revoke access';
 
   @override
+  String get revokeAccessFailed => 'Could not revoke access. Please try again.';
+
+  @override
+  String get marketNoChartData => 'No chart data for this timeframe.';
+
+  @override
+  String get electricLoginRejected => 'Wrong username or password.';
+
+  @override
   String get viewChickenDataFrom => 'View chicken data from';
 
   @override

@@ -59,15 +59,16 @@ class PendingOp {
     if (globalRecord) 'globalRecord': true,
   };
 
-  /// Whether [next] writes the same columns of the same row, making this op
-  /// pointless. Only ever checked against the op right behind it in the queue,
+  /// Whether [next] writes at least the same columns of the same row, making
+  /// this op pointless. Only ever checked against the op right behind it in the queue,
   /// so nothing can slip in between and change the meaning.
   bool supersededBy(PendingOp next) =>
       action == PendingOpAction.update &&
       next.action == PendingOpAction.update &&
       target == next.target &&
       rowId == next.rowId &&
-      globalRecord == next.globalRecord;
+      globalRecord == next.globalRecord &&
+      payload.keys.every(next.payload.containsKey);
 
   @override
   String toString() =>

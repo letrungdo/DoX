@@ -703,6 +703,14 @@ class ChickenViewModel extends CoreViewModel {
     required bool showLoading,
   }) async {
     await syncPending();
+    // A read racing a write that is still on its way would bring back the
+    // server's copy from before it, and hide the change just made.
+    while (_activeCommits.isNotEmpty) {
+      await Future.wait([
+        for (final commit in _activeCommits.toList())
+          commit.then((_) {}, onError: (_) {}),
+      ]);
+    }
     // Changes that have not reached the server yet are the newer truth: a fetch
     // now would overwrite them with a snapshot that predates them.
     if (_queue.isNotEmpty) return;
@@ -939,6 +947,9 @@ class ChickenViewModel extends CoreViewModel {
     _lastLoadedOwnerId = null;
   }
 
+  /// Direct writes that have not been answered yet.
+  final Set<Future<void>> _activeCommits = {};
+
   /// Sends a change that was already applied to the local lists to the server.
   ///
   /// Three outcomes: it lands; the server cannot be reached, in which case the
@@ -948,6 +959,16 @@ class ChickenViewModel extends CoreViewModel {
   /// a record the server refused — and the error is rethrown for the caller to
   /// surface.
   Future<void> _commit(
+    String action,
+    List<PendingOp> ops, {
+    required VoidCallback rollback,
+  }) {
+    final commit = _runCommit(action, ops, rollback: rollback);
+    _activeCommits.add(commit);
+    return commit.whenComplete(() => _activeCommits.remove(commit));
+  }
+
+  Future<void> _runCommit(
     String action,
     List<PendingOp> ops, {
     required VoidCallback rollback,
@@ -1277,15 +1298,29 @@ class ChickenViewModel extends CoreViewModel {
     );
   }
 
-  /// Imports data from the JSON format described in [ChickenImportService].
-  /// Returns the number of imported records, or throws on invalid input.
   /// Everything this account owns, in the shape [importFromJson] reads back.
   ///
   /// Loads every section and every year first: the screens only ever fetch the
   /// year they display, so exporting what happens to be in memory would quietly
   /// drop the rest.
+  ///
+  /// Throws when that load did not bring everything back. [loadData] reports
+  /// a failure through [syncStatusFor] only, and a partial file handed over as
+  /// a backup is found out when it is too late.
   Future<String> exportToJson() async {
+    _requireEverythingSynced('xuất dữ liệu');
     await loadData();
+    final complete = ChickenSection.values.every(
+      (section) =>
+          _loadedSections.contains(section) &&
+          _loadedYear[section] == null &&
+          !_failedSections.contains(section),
+    );
+    if (!complete || _queue.isNotEmpty) {
+      throw StateError(
+        'Chưa tải được đầy đủ dữ liệu. Hãy kiểm tra kết nối mạng rồi thử lại.',
+      );
+    }
     return ChickenExportService.encode(
       batches: _batches,
       globalSales: _globalCockSales,
@@ -1293,6 +1328,8 @@ class ChickenViewModel extends CoreViewModel {
     );
   }
 
+  /// Imports data from the JSON format described in [ChickenImportService].
+  /// Returns the number of imported records, or throws on invalid input.
   Future<int> importFromJson(String jsonString) async {
     if (isReadOnly) throw StateError('Shared chicken data is read-only.');
     final data = ChickenImportService.parse(jsonString);
@@ -1318,6 +1355,11 @@ class ChickenViewModel extends CoreViewModel {
       );
       await loadData();
       return data.totalRecords;
+    } catch (_) {
+      // Batches go in one request at a time, so some may already be saved. Show
+      // them, or the import still looks untouched and a retry duplicates them.
+      await loadData();
+      rethrow;
     } finally {
       _isImporting = false;
       notifyListenersSafe();

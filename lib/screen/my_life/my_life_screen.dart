@@ -91,6 +91,8 @@ class _HomeScreenState<V extends MyLifeViewModel>
   }
 
   Widget _buildBody() {
+    // Another file picked now would replace the one being sent.
+    final isUploading = context.select((V vm) => vm.isBusy);
     final cameraKey = vm.cameraKey;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -136,12 +138,12 @@ class _HomeScreenState<V extends MyLifeViewModel>
             IconButton(
               padding: EdgeInsets.all(4),
               icon: SFIcon(SFIcons.sf_photo),
-              onPressed: () => vm.pickPhoto(), //
+              onPressed: isUploading ? null : vm.pickPhoto, //
             ),
             IconButton(
               padding: EdgeInsets.all(4),
               icon: SFIcon(SFIcons.sf_video),
-              onPressed: () => vm.pickVideo(), //
+              onPressed: isUploading ? null : vm.pickVideo, //
             ),
             Spacer(),
             IconButton(

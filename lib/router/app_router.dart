@@ -68,7 +68,6 @@ class _AppRouter extends RootStackRouter {
             guards: [_supabaseAuthGuard],
             children: [
               AutoRoute(path: '', page: ChickenRoute.page),
-              AutoRoute(path: ':batchId', page: ChickenBatchDetailRoute.page),
               AutoRoute(path: 'statistics', page: ChickenStatisticsRoute.page),
               AutoRoute(path: 'settings', page: ChickenSettingsRoute.page),
               AutoRoute(path: 'cock-sales', page: CockSalesRoute.page),
@@ -76,6 +75,8 @@ class _AppRouter extends RootStackRouter {
                 path: 'global-expenses',
                 page: GlobalExpensesRoute.page,
               ),
+              // Last: the first match wins, and this one matches anything.
+              AutoRoute(path: ':batchId', page: ChickenBatchDetailRoute.page),
             ],
           ),
           AutoRoute(
@@ -184,10 +185,6 @@ class _AppRouter extends RootStackRouter {
       guards: [_supabaseAuthGuard],
     ),
     AutoRoute(
-      path: '$_pushPrefix/chicken/:batchId',
-      page: ChickenBatchDetailRoute.page,
-    ),
-    AutoRoute(
       path: '$_pushPrefix/chicken/statistics',
       page: ChickenStatisticsRoute.page,
     ),
@@ -202,6 +199,11 @@ class _AppRouter extends RootStackRouter {
     AutoRoute(
       path: '$_pushPrefix/chicken/global-expenses',
       page: GlobalExpensesRoute.page,
+    ),
+    // After its literal siblings, which it would otherwise match first.
+    AutoRoute(
+      path: '$_pushPrefix/chicken/:batchId',
+      page: ChickenBatchDetailRoute.page,
     ),
     AutoRoute(
       path: '$_pushPrefix/my-life',

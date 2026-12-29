@@ -85,6 +85,12 @@ class AppAccountViewModel extends CoreViewModel {
       await supabase.auth.signOut();
       _leaveAccountScreen();
     } catch (e) {
+      // The local session goes first, so offline the user is signed out by the
+      // time the call to the server fails.
+      if (supabase.auth.currentSession == null) {
+        _leaveAccountScreen();
+        return;
+      }
       _showError(e);
     } finally {
       setBusy(false);
@@ -127,7 +133,12 @@ class AppAccountViewModel extends CoreViewModel {
       // Runs with the service role: a client may not delete its own auth user.
       // Everything the account owns goes with it via `on delete cascade`.
       await supabase.functions.invoke('delete-account');
-      await supabase.auth.signOut();
+      try {
+        await supabase.auth.signOut();
+      } on Object catch (e) {
+        // The account is gone whatever this answers; the rest still has to go.
+        logger.d('sign out after account deletion failed', error: e);
+      }
       await secureStorage.removeSupabaseAccount(email);
       _showMessage(deletedMessage);
       _leaveAccountScreen();

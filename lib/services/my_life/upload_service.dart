@@ -165,6 +165,7 @@ class UploadService {
         data: data,
         options: Options(headers: uploadHeaders),
         onReceiveProgress: onReceiveProgress,
+        cancelToken: cancelToken,
       );
       debugPrint("resUpload ${resUpload.data.toString()}");
       final downloadUrl = await _getDownloadImageUrl(
@@ -197,6 +198,7 @@ class UploadService {
         data: data,
         options: Options(headers: uploadHeaders),
         onReceiveProgress: onReceiveProgress,
+        cancelToken: cancelToken,
       );
       debugPrint("resUpload ${resUpload.data.toString()}");
       final downloadUrl = await _getDownloadVideoUrl(

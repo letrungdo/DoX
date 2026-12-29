@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
@@ -57,10 +58,14 @@ class WifiManagementViewModel extends CoreViewModel {
   CancelToken? _lanCancelToken;
   CancelToken? _internetCancelToken;
 
+  /// Ends the wait for the router alone, without touching anything else.
+  CancelToken? _waitCancelToken;
+
   @override
   void dispose() {
     _signalTimer?.cancel();
     _autoScanTimer?.cancel();
+    _waitCancelToken?.cancel("Wifi management disposed");
     _lanCancelToken?.cancel("Wifi management disposed");
     _internetCancelToken?.cancel("Wifi management disposed");
     _lanSubscription?.cancel();
@@ -69,6 +74,7 @@ class WifiManagementViewModel extends CoreViewModel {
   }
 
   void skipWaiting() {
+    _waitCancelToken?.cancel("Skipped");
     activeStep = stepLabels.length;
     successMessage = "Đã bỏ qua bước chờ. Hãy kiểm tra kết nối thủ công.";
     notifyListenersSafe();
@@ -83,10 +89,13 @@ class WifiManagementViewModel extends CoreViewModel {
   }
 
   void setIp(String value) {
+    // The session belongs to the router at the old address.
+    if (value != ip) _repeaterService.logout();
     ip = value;
   }
 
   void setPassword(String value) {
+    if (value != password) _repeaterService.logout();
     password = value;
   }
 
@@ -105,8 +114,10 @@ class WifiManagementViewModel extends CoreViewModel {
     notifyListenersSafe();
   }
 
-  Future<void> reboot() async {
-    if (isBusy) return;
+  /// Reboots the router and waits for it. True once it is back online; false
+  /// when that failed or the user skipped the wait.
+  Future<bool> reboot() async {
+    if (isBusy) return false;
     stopTests();
     setBusy(true);
     successMessage = null;
@@ -119,6 +130,7 @@ class WifiManagementViewModel extends CoreViewModel {
     storageService.setRouterIp(ip);
     secureStorage.saveRouterPassword(password);
 
+    final waitToken = _waitCancelToken = CancelToken();
     try {
       await _rebootService.reboot(
         ip: ip,
@@ -144,31 +156,37 @@ class WifiManagementViewModel extends CoreViewModel {
           });
 
       try {
-        await _rebootService.checkRouterOnline(
-          ip: ip,
-          onLog: _log,
-          cancelToken: cancelToken,
-        );
+        await Future.any([
+          _rebootService.checkRouterOnline(
+            ip: ip,
+            onLog: _log,
+            cancelToken: waitToken,
+          ),
+          waitToken.whenCancel,
+        ]);
       } finally {
         timer.cancel();
       }
-      if (isDispose || cancelToken.isCancelled) return;
+      if (isDispose || waitToken.isCancelled) return false;
 
       activeStep = stepLabels.length;
       successMessage =
           "Router đã khởi động lại xong (Thời gian chờ: ${elapsedSeconds}s).";
       _log("Router đã online. Hoàn tất khởi động lại.");
       notifyListenersSafe();
+      return true;
     } on RouterRebootException catch (e) {
       errorMessage = e.message;
       _log("Lỗi: ${e.message}");
     } catch (e) {
+      if (waitToken.isCancelled) return false;
       logger.e("Reboot router failed", error: e);
       errorMessage = "Đã xảy ra lỗi kết nối hệ thống.";
       _log("Lỗi hệ thống: $e");
     } finally {
       setBusy(false);
     }
+    return false;
   }
 
   // --- Repeater (wireless relay) ---
@@ -230,11 +248,16 @@ class WifiManagementViewModel extends CoreViewModel {
   // instead of one captured before the gap.
   AppLocalizations get _l10n => context.l10n;
 
+  /// Whether the repeater tab is the one on screen. A login that finishes after
+  /// the user has moved on must not start polling for a tab nobody sees.
+  bool _isRepeaterVisible = false;
+
   bool get isLive => _signalTimer != null;
 
   /// Starts the live signal poll; called when the repeater tab becomes
   /// visible. Resumes auto scanning too, if it was left on.
   void startRepeaterLive() {
+    _isRepeaterVisible = true;
     if (_signalTimer == null && password.isNotEmpty) {
       _signalTimer = Timer.periodic(_signalInterval, (_) => _pollSignal());
       _pollSignal();
@@ -243,6 +266,12 @@ class WifiManagementViewModel extends CoreViewModel {
       _autoScanTimer = Timer.periodic(_autoScanInterval, (_) => _autoScan());
     }
     notifyListenersSafe();
+  }
+
+  /// The repeater tab, or the app, went off screen.
+  void leaveRepeater() {
+    _isRepeaterVisible = false;
+    stopRepeaterLive();
   }
 
   /// Stops every repeater timer — leaving the tab, or leaving the screen.
@@ -370,7 +399,7 @@ class WifiManagementViewModel extends CoreViewModel {
       if (isDispose || cancelToken.isCancelled) return;
       repeaterStatus = status;
       isSignalStale = false;
-      startRepeaterLive();
+      if (_isRepeaterVisible) startRepeaterLive();
     } catch (e) {
       _handleRepeaterFailure(e, "connectRepeater");
     } finally {

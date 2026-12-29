@@ -49,9 +49,15 @@ class _ChickenSharingDialogState extends State<_ChickenSharingDialog> {
   }
 
   Future<void> _revoke(String userId) async {
-    setState(() => _loading = true);
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _loading = true;
+      _errorText = null;
+    });
     try {
       await context.read<ChickenViewModel>().revokeShare(userId);
+    } catch (_) {
+      if (mounted) setState(() => _errorText = l10n.revokeAccessFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

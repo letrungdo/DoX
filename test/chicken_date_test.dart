@@ -56,4 +56,19 @@ void main() {
     expect(batch.ageInDaysAt(batch.sales.single.date), 29);
     expect(batch.ageInDays, 29, reason: 'sold out, so the age is frozen');
   });
+
+  test('a batch is not hatched on the day before its hatch date', () {
+    final today = DateTime.now();
+    ChickenBatch hatching(int inDays) => ChickenBatch(
+      id: 'batch',
+      name: 'batch',
+      incubationDate: DateTime(today.year, today.month, today.day - 21),
+      actualHatchDate: DateTime(today.year, today.month, today.day + inDays),
+      quantity: 10,
+    );
+
+    expect(hatching(1).ageInDays, -1);
+    expect(hatching(0).ageInDays, 0);
+    expect(hatching(-3).ageInDays, 3);
+  });
 }

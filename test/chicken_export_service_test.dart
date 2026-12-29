@@ -17,6 +17,8 @@ void main() {
       incubationDate: DateTime(2025, 7, 2),
       actualHatchDate: DateTime(2025, 7, 23),
       quantity: 12,
+      deadQuantity: 1,
+      keptQuantity: 1,
       sales: [
         BatchSale(
           id: 'sale-1',
@@ -80,6 +82,9 @@ void main() {
     expect(restored.incubationDate, batch.incubationDate);
     expect(restored.actualHatchDate, batch.actualHatchDate);
     expect(restored.quantity, batch.quantity);
+    expect(restored.deadQuantity, 1);
+    expect(restored.keptQuantity, 1);
+    expect(restored.remainingQuantity, 0);
 
     expect(restored.sales.single.date, batch.sales.single.date);
     expect(restored.sales.single.quantity, batch.sales.single.quantity);

@@ -58,8 +58,7 @@ class MusicService {
             connectTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 20),
             headers: {
-              'User-Agent':
-                  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+              'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
               'Accept': 'application/json',
               // The API only ever sees requests from its own web player, and
               // answers some of them by where they claim to come from.
@@ -117,7 +116,7 @@ class MusicService {
     if (status == null) {
       await _writeLikeOverHttp(userId, track.id, like: like);
     } else if (status == 401) {
-      throw const MusicSignInRequired();
+      await _dropExpiredAccount();
     } else if (challengeUrl != null) {
       throw MusicChallengeRequired(challengeUrl);
     } else if (status < 200 || status >= 300) {
@@ -129,6 +128,13 @@ class MusicService {
     } else {
       _localLikedIds.remove(track.id);
     }
+  }
+
+  /// The service no longer takes the stored token. It has to go before asking
+  /// for a sign-in, or the login page finds an account and has nothing to offer.
+  Future<Never> _dropExpiredAccount() async {
+    await musicAuth.signOut();
+    throw const MusicSignInRequired();
   }
 
   Future<void> _writeLikeOverHttp(
@@ -155,7 +161,7 @@ class MusicService {
       final status = e.response?.statusCode;
       // A token the service no longer accepts is not a failed like: the one
       // thing that fixes it is signing in again, so say so.
-      if (status == 401) throw const MusicSignInRequired();
+      if (status == 401) await _dropExpiredAccount();
       logger.e(
         'MusicService like refused with HTTP $status: '
         '${_briefly(e.response?.data)}',
@@ -207,7 +213,7 @@ class MusicService {
         error: e,
         stackTrace: st,
       );
-      return [];
+      rethrow;
     }
   }
 
@@ -339,7 +345,7 @@ class MusicService {
         error: e,
         stackTrace: st,
       );
-      return [];
+      rethrow;
     }
   }
 

@@ -16,6 +16,17 @@ import 'package:video_player/video_player.dart';
 /// own connection pool and handshakes — for each film opened.
 final _thumbnailTrackDio = Dio();
 
+/// Where to pick a film up again, given the [seconds] saved for it, or null to
+/// start from the beginning: too little was watched to be worth it, or it was
+/// watched to the end, where resuming would show the last frame and stop.
+Duration? resumePositionFor(int? seconds, Duration duration) {
+  if (seconds == null || seconds <= 5) return null;
+  final position = Duration(seconds: seconds);
+  const credits = Duration(seconds: 30);
+  if (duration > Duration.zero && position >= duration - credits) return null;
+  return position;
+}
+
 class MovieDetailViewModel extends CoreViewModel {
   MovieDetailViewModel();
 
@@ -55,6 +66,27 @@ class MovieDetailViewModel extends CoreViewModel {
 
   MovieLibraryState? _libraryState;
   MovieLibraryState? get libraryState => _libraryState;
+
+  /// Positions reached since the page opened. [_libraryState] is only read once,
+  /// so an episode gone back to would otherwise resume where it stood then.
+  final Map<(String, String?, String?), int> _sessionPositions = {};
+
+  /// Seconds into the given episode it was last left at, if known.
+  int? savedPosition(
+    String movieId, {
+    required String? episodeName,
+    required String? serverName,
+  }) {
+    final reached = _sessionPositions[(movieId, serverName, episodeName)];
+    if (reached != null) return reached;
+    final state = _libraryState;
+    if (state == null ||
+        state.lastEpisodeName != episodeName ||
+        state.lastServerName != serverName) {
+      return null;
+    }
+    return state.lastPositionSeconds;
+  }
 
   bool _isUpdatingFavorite = false;
   bool get isUpdatingFavorite => _isUpdatingFavorite;
@@ -402,8 +434,13 @@ class MovieDetailViewModel extends CoreViewModel {
     bool force = false,
   }) async {
     final currentHistory = _libraryState?.watchedAt;
-    final isNewWatch = currentHistory == null;
+    final isNewWatch = currentHistory == null && !_hasRecordedWatch;
+    final episode = episodeName ?? _selectedEpisode?.name;
+    final server = serverName ?? _selectedServer?.name;
     final pos = positionSeconds ?? 0;
+    if (positionSeconds != null) {
+      _sessionPositions[(movie.id, server, episode)] = positionSeconds;
+    }
 
     if (isNewWatch && pos < 20 && !force) {
       return;
@@ -415,8 +452,8 @@ class MovieDetailViewModel extends CoreViewModel {
     try {
       await movieLibraryService.markWatched(
         movie,
-        episodeName: episodeName ?? _selectedEpisode?.name,
-        serverName: serverName ?? _selectedServer?.name,
+        episodeName: episode,
+        serverName: server,
         positionSeconds: pos,
       );
     } catch (error, stackTrace) {

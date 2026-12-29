@@ -271,6 +271,7 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
   String get searchQuery => _searchQuery;
 
   Timer? _positionTimer;
+  Timer? _playStateTimer;
   Timer? _debounceTimer;
 
   /// Where the last seek was sent, and when. A seek takes a moment to land,
@@ -346,9 +347,10 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
       // as neither needs the other's answer.
       final (_, shelves) = await (
         musicService.loadLikedTrackIds(),
-        _discoverShelves(),
+        _discoverShelvesSafely(),
       ).wait;
-      _shelves = shelves;
+      // A refresh that failed leaves the rows already on screen alone.
+      if (shelves != null) _shelves = shelves;
       // An account the service has nothing personal for still gets a page.
       if (_shelves.isEmpty) {
         final tracks = await musicService.searchTracks('');
@@ -360,6 +362,15 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
       logger.e('MusicViewModel loadHomeData failed', error: e, stackTrace: st);
     } finally {
       _endLoad(MusicTab.home);
+    }
+  }
+
+  Future<List<MusicShelf>?> _discoverShelvesSafely() async {
+    try {
+      return await _discoverShelves();
+    } catch (e, st) {
+      logger.e('MusicViewModel discover failed', error: e, stackTrace: st);
+      return null;
     }
   }
 
@@ -510,8 +521,11 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
     // translation the notification channel is named with.
     _playback.attach(this, channelName: channelName);
     _playback.updateTrack(track, _duration);
+    // Playing, not paused: between two tracks Android would otherwise drop the
+    // foreground service, and may refuse to start it again with the app in the
+    // background.
     _playback.updateState(
-      playing: false,
+      playing: true,
       position: Duration.zero,
       loading: true,
     );
@@ -957,7 +971,33 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
         unawaited(_setWakelock(false));
         nextTrack();
       }
+      return;
     }
+
+    if (_isPlayStateStale(controller)) {
+      // Given a moment first: around a buffering pause or a seek the two
+      // disagree for an instant without anybody having paused anything.
+      _playStateTimer ??= Timer(_playStateSettle, () {
+        _playStateTimer = null;
+        final current = _audioController;
+        if (isDispose || current == null || !_isPlayStateStale(current)) return;
+        _isPlaying = current.value.isPlaying;
+        _onPlayingChanged(current);
+      });
+    }
+  }
+
+  static const _playStateSettle = Duration(milliseconds: 500);
+
+  /// Whether the player was paused or resumed by somebody other than this page:
+  /// a phone call, another app taking the audio.
+  bool _isPlayStateStale(VideoPlayerController controller) {
+    final value = controller.value;
+    return value.isInitialized &&
+        !value.isBuffering &&
+        !value.isCompleted &&
+        !value.hasError &&
+        value.isPlaying != _isPlaying;
   }
 
   void _startPositionTimer() {
@@ -985,7 +1025,9 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
     final controller = _audioController;
     if (controller == null || !controller.value.isInitialized) return;
 
-    if (controller.value.isPlaying) {
+    // By what the page shows, not by the player: one still buffering reports
+    // itself as not playing.
+    if (_isPlaying) {
       controller.pause();
       _isPlaying = false;
     } else {
@@ -1009,7 +1051,7 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
   void resume() {
     final controller = _audioController;
     if (controller == null || !controller.value.isInitialized) return;
-    if (controller.value.isPlaying) return;
+    if (_isPlaying && controller.value.isPlaying) return;
     controller.play();
     _isPlaying = true;
     _onPlayingChanged(controller);
@@ -1019,7 +1061,7 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
   void pause() {
     final controller = _audioController;
     if (controller == null || !controller.value.isInitialized) return;
-    if (!controller.value.isPlaying) return;
+    if (!_isPlaying && !controller.value.isPlaying) return;
     controller.pause();
     _isPlaying = false;
     _onPlayingChanged(controller);
@@ -1049,7 +1091,10 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
   /// Plays [track] as picked from the open tab's list, which becomes the
   /// queue from here on.
   Future<void> playFromList(MusicTrack track) {
-    _queue = List.unmodifiable(_tabTracks);
+    // Each track once: the Discover rows overlap, and a queue walked by track
+    // id would jump back to the first copy every time it met the second.
+    final seen = <String>{};
+    _queue = List.unmodifiable(_tabTracks.where((t) => seen.add(t.id)));
     return playTrack(track);
   }
 
@@ -1057,13 +1102,31 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
   /// one.
   List<MusicTrack> get _playQueue => _queue.isEmpty ? _tabTracks : _queue;
 
+  /// Plays [track] from the start, also when it is the one already up —
+  /// [playTrack] takes that for a tap on play/pause.
+  void _playFromStart(MusicTrack track) {
+    if (track.id == _currentTrack?.id && _audioController != null) {
+      seekTo(Duration.zero);
+      resume();
+      return;
+    }
+    playTrack(track);
+  }
+
   @override
   void nextTrack() {
     final currentList = _playQueue;
     if (currentList.isEmpty) return;
     if (_isShuffleEnabled) {
-      final randomIndex = Random().nextInt(currentList.length);
-      playTrack(currentList[randomIndex]);
+      final others = [
+        for (final t in currentList)
+          if (t.id != _currentTrack?.id) t,
+      ];
+      _playFromStart(
+        others.isEmpty
+            ? currentList.first
+            : others[Random().nextInt(others.length)],
+      );
       return;
     }
 
@@ -1071,7 +1134,7 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
       (t) => t.id == _currentTrack?.id,
     );
     final nextIndex = (currentIndex + 1) % currentList.length;
-    playTrack(currentList[nextIndex]);
+    _playFromStart(currentList[nextIndex]);
   }
 
   @override
@@ -1083,7 +1146,7 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
     );
     var prevIndex = currentIndex - 1;
     if (prevIndex < 0) prevIndex = currentList.length - 1;
-    playTrack(currentList[prevIndex]);
+    _playFromStart(currentList[prevIndex]);
   }
 
   void toggleRepeat() {
@@ -1147,6 +1210,7 @@ class MusicViewModel extends CoreViewModel implements MusicPlaybackControls {
     musicAuth.removeListener(_onAccountChanged);
     _playback.detach(this);
     _positionTimer?.cancel();
+    _playStateTimer?.cancel();
     _debounceTimer?.cancel();
     final audio = _audioController;
     final video = _videoController;

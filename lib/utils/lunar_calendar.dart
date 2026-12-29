@@ -165,9 +165,12 @@ class LunarCalendar {
     const timeZone = _timeZone;
     final dayNumber = _jdFromDate(dd, mm, yy);
     final k = ((dayNumber - 2415021.076998695) / 29.530588853).floor();
-    var monthStart = _getNewMoonDay(k + 1, timeZone);
-    if (monthStart > dayNumber) {
-      monthStart = _getNewMoonDay(k, timeZone);
+    // Usually one step back at most, but the estimate can be two months ahead
+    // on the last day of a month.
+    var newMoon = k + 1;
+    var monthStart = _getNewMoonDay(newMoon, timeZone);
+    while (monthStart > dayNumber) {
+      monthStart = _getNewMoonDay(--newMoon, timeZone);
     }
     var a11 = _getLunarMonth11(yy, timeZone);
     var b11 = a11;

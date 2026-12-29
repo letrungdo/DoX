@@ -72,7 +72,7 @@ class _WifiManagementScreenState<V extends WifiManagementViewModel>
       vm.connectRepeaterOnce();
       vm.startRepeaterLive();
     } else {
-      vm.stopRepeaterLive();
+      vm.leaveRepeater();
     }
   }
 
@@ -83,7 +83,7 @@ class _WifiManagementScreenState<V extends WifiManagementViewModel>
     if (state == AppLifecycleState.resumed) {
       if (_tabController.index == _repeaterTabIndex) vm.startRepeaterLive();
     } else if (state != AppLifecycleState.inactive) {
-      vm.stopRepeaterLive();
+      vm.leaveRepeater();
     }
   }
 
@@ -127,13 +127,9 @@ class _WifiManagementScreenState<V extends WifiManagementViewModel>
   /// Reboots the router, then switches to the speed test tab once it comes
   /// back online and immediately measures the connection speed.
   Future<void> _handleReboot(V vm) async {
-    await vm.reboot();
-    if (!mounted) return;
+    final isBackOnline = await vm.reboot();
     // Only jump to the speed tab when the reboot cycle finished successfully.
-    if (vm.errorMessage != null ||
-        vm.activeStep < WifiManagementViewModel.stepLabels.length) {
-      return;
-    }
+    if (!isBackOnline || !mounted) return;
     _tabController.animateTo(_speedTabIndex);
     context.showToast(AppLocalizations.of(context).rebootSuccessStartSpeedTest);
     vm.runSpeedTests();

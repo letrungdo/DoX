@@ -901,6 +901,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get revokeAccess => 'Thu hồi quyền';
 
   @override
+  String get revokeAccessFailed =>
+      'Không thu hồi được quyền. Vui lòng thử lại.';
+
+  @override
+  String get marketNoChartData =>
+      'Không có dữ liệu biểu đồ cho khung thời gian này.';
+
+  @override
+  String get electricLoginRejected => 'Sai tên đăng nhập hoặc mật khẩu.';
+
+  @override
   String get viewChickenDataFrom => 'Xem dữ liệu gà của';
 
   @override

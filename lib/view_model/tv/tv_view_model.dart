@@ -83,7 +83,13 @@ class TvViewModel extends CoreViewModel {
     super.dispose();
   }
 
+  /// Bumped by every load and every change of country, so an answer for the
+  /// country just left cannot land under the new one's name.
+  int _loadGeneration = 0;
+
   Future<void> load({bool forceRefresh = false}) async {
+    final generation = ++_loadGeneration;
+    bool isStale() => isDispose || generation != _loadGeneration;
     if (forceRefresh) {
       _isRefreshing = true;
     } else {
@@ -96,18 +102,18 @@ class TvViewModel extends CoreViewModel {
     // trip away and the copy on disk is already here. It goes up first, so
     // that opening the app shows television rather than a spinner — and on a
     // line that is down, shows it at all.
-    if (_isLoading) await _showStoredChannels();
-    if (isDispose) return;
+    if (_isLoading) await _showStoredChannels(isStale);
+    if (isStale()) return;
 
     try {
       await _loadCatalog();
-      if (isDispose) return;
+      if (isStale()) return;
 
       final channels = await tvChannelService.getChannels(
         _country.playlistCode,
         forceRefresh: forceRefresh,
       );
-      if (isDispose) return;
+      if (isStale()) return;
       _channels = channels;
       _groups = _collectGroups(channels);
       if (_selectedGroup != null && !_groups.contains(_selectedGroup)) {
@@ -116,12 +122,14 @@ class TvViewModel extends CoreViewModel {
       _applyFilters();
     } catch (e, st) {
       logger.e('TvViewModel load failed', error: e, stackTrace: st);
-      if (isDispose) return;
+      if (isStale()) return;
       _hasError = _channels.isEmpty;
     } finally {
-      _isLoading = false;
-      _isRefreshing = false;
-      notifyListenersSafe();
+      if (!isStale()) {
+        _isLoading = false;
+        _isRefreshing = false;
+        notifyListenersSafe();
+      }
     }
   }
 
@@ -131,12 +139,12 @@ class TvViewModel extends CoreViewModel {
   /// Read for the country stored from last time, not for [_country]: the
   /// catalogue that turns the stored code into a country has not been read
   /// yet, and until it is [_country] is Vietnam whatever the viewer picked.
-  Future<void> _showStoredChannels() async {
+  Future<void> _showStoredChannels(bool Function() isStale) async {
     final code = _countries.isEmpty
         ? (storageService.getTvCountry() ?? _country.code)
         : _country.code;
     final stored = await tvChannelService.storedChannels(code);
-    if (isDispose) return;
+    if (isStale()) return;
     // Something else put a list up in the meantime.
     if (_channels.isNotEmpty) return;
     if (stored == null || stored.isEmpty) return;
@@ -199,6 +207,7 @@ class TvViewModel extends CoreViewModel {
   /// the search box is the user's own words and stays.
   Future<void> selectCountry(TvCountry country) async {
     if (country.code == _country.code) return;
+    _loadGeneration++;
     _country = country;
     _selectedGroup = null;
     _channels = [];

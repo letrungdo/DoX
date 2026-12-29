@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'dart:io';
-
 import 'package:do_x/constants/enum/chart_interval.dart';
 import 'package:do_x/constants/enum/market_code.dart';
 import 'package:do_x/model/candle.dart';
@@ -61,7 +59,7 @@ class MarketDetailViewModel extends CoreViewModel {
   double? _low52;
   double? get low52 => _low52 ?? _overview?.low52;
 
-  bool _isLoading = false;
+  bool _isLoading = true;
   bool get isLoading => _isLoading;
 
   /// Number of bars requests in flight. Counted rather than flagged so a stale
@@ -79,8 +77,12 @@ class MarketDetailViewModel extends CoreViewModel {
     _socketService = context.read<WebSocketService>();
     super.initState();
     _rateSubscription = _socketService.rateStream.listen(_onRateReceived);
-    _socketService.connect(context);
+    resumeLive();
   }
+
+  void resumeLive() => _socketService.acquire(this, context);
+
+  void pauseLive() => _socketService.release(this);
 
   @override
   void initData() {
@@ -106,9 +108,7 @@ class MarketDetailViewModel extends CoreViewModel {
   @override
   void dispose() {
     _rateSubscription?.cancel();
-    if (!Platform.isMacOS) {
-      _socketService.disconnect();
-    }
+    pauseLive();
     super.dispose();
   }
 

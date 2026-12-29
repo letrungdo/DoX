@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/model/electric/electric_account.dart';
 import 'package:do_x/model/electric/electric_merged.dart';
 import 'package:do_x/model/electric/electric_models.dart';
@@ -241,10 +242,12 @@ class ElectricViewModel extends CoreViewModel {
     );
     hideLoading();
     if (res.isError || res.data?.accessToken == null) {
-      final error =
-          res.error ?? ConnectionError(type: ApiErrorType.unauthorized);
-      // ignore: use_build_context_synchronously
-      showAppError(context, error);
+      if (!context.mounted) return;
+      if (_isLoginRejected(res)) {
+        showErrorMessage(context, message: context.l10n.electricLoginRejected);
+      } else {
+        showAppError(context, res.error);
+      }
       return;
     }
     final saved = _savedAccounts.firstWhereOrNull(
@@ -265,6 +268,13 @@ class ElectricViewModel extends CoreViewModel {
     _setStatus(ElectricStatus.loggedIn);
     await _fetchAccount(account, showLoading: true);
   }
+
+  /// Whether the service itself turned the credentials down, as opposed to the
+  /// request never getting an answer.
+  bool _isLoginRejected(Result<Object?> login) => switch (login.error?.type) {
+    null || ApiErrorType.unauthorized || ApiErrorType.badRequest => true,
+    _ => false,
+  };
 
   /// Signs in again with the credentials stored for a previously used account.
   Future<void> loginSavedAccount(ElectricAccount saved) {
@@ -395,6 +405,18 @@ class ElectricViewModel extends CoreViewModel {
         cancelToken: cancelToken,
       );
       if (auth.isError || auth.data?.accessToken == null) {
+        if (auth.isCancelByUser) return;
+        // A dropped connection says nothing about the password: keep the
+        // account, and let the user try again.
+        if (!_isLoginRejected(auth)) {
+          showAppError(
+            // ignore: use_build_context_synchronously
+            context,
+            auth.error,
+            onRetry: () => _fetchAccount(account),
+          );
+          return;
+        }
         if (identical(account, activeAccount)) await removeActiveAccount();
         // The stored password no longer works, so it isn't worth offering as a
         // shortcut — drop it (after the logout re-saved it) and make the user
@@ -422,13 +444,15 @@ class ElectricViewModel extends CoreViewModel {
     notifyListenersSafe();
     if (customer?.customerCode == null) return;
 
-    await Future.wait([
+    final fetched = await Future.wait([
       _getUsageAlert(account, customer!.customerCode!), //
       _getCustomerDetail(account, customer.customerCode!),
       _getSpiderReadings(account, customer.customerCode!, customer.orgCode),
       _getMonthlyUsages(account, customer.customerCode!),
     ]);
-    account.loaded = true;
+    // Left unloaded when a request was cut short, so opening the account again
+    // fetches it instead of showing the gaps for good.
+    if (fetched.every((settled) => settled)) account.loaded = true;
     notifyListenersSafe();
 
     // Cache the chip info so the next app start shows real names right away.
@@ -438,7 +462,17 @@ class ElectricViewModel extends CoreViewModel {
     await _rememberAccounts([account]);
   }
 
-  Future<void> _getCustomerDetail(
+  /// Whether a detail request got its answer, even a refusal. Cancelled or never
+  /// having reached the service means it is worth asking again.
+  bool _isSettled(Result<Object?> result) => switch (result.error?.type) {
+    ApiErrorType.cancel ||
+    ApiErrorType.networkError ||
+    ApiErrorType.requestTimeout ||
+    ApiErrorType.maintenance => false,
+    _ => true,
+  };
+
+  Future<bool> _getCustomerDetail(
     ElectricAccount account,
     String customerCode,
   ) async {
@@ -447,12 +481,13 @@ class ElectricViewModel extends CoreViewModel {
       accessToken: account.accessToken,
       cancelToken: cancelToken,
     );
-    if (res.isError) return;
+    if (res.isError) return _isSettled(res);
     account.detail = res.data;
     notifyListenersSafe();
+    return true;
   }
 
-  Future<void> _getUsageAlert(
+  Future<bool> _getUsageAlert(
     ElectricAccount account,
     String customerCode,
   ) async {
@@ -461,33 +496,35 @@ class ElectricViewModel extends CoreViewModel {
       accessToken: account.accessToken,
       cancelToken: cancelToken,
     );
-    if (res.isError) return;
+    if (res.isError) return _isSettled(res);
     account.usage = res.data?.electricConsumption;
     notifyListenersSafe();
+    return true;
   }
 
-  Future<void> _getSpiderReadings(
+  Future<bool> _getSpiderReadings(
     ElectricAccount account,
     String customerCode,
     String? orgCode,
   ) async {
-    if (orgCode == null) return;
+    if (orgCode == null) return true;
     final res = await _service.getSpiderReadings(
       customerCode: customerCode,
       orgCode: orgCode,
       accessToken: account.accessToken,
       cancelToken: cancelToken,
     );
-    if (res.isError) return;
+    if (res.isError) return _isSettled(res);
     final readings = res.data ?? [];
     readings.sort(
       (a, b) => (b.readAt ?? DateTime(0)).compareTo(a.readAt ?? DateTime(0)),
     );
     account.spiderReadings = readings;
     notifyListenersSafe();
+    return true;
   }
 
-  Future<void> _getMonthlyUsages(
+  Future<bool> _getMonthlyUsages(
     ElectricAccount account,
     String customerCode,
   ) async {
@@ -496,9 +533,10 @@ class ElectricViewModel extends CoreViewModel {
       accessToken: account.accessToken,
       cancelToken: cancelToken,
     );
-    if (res.isError) return;
+    if (res.isError) return _isSettled(res);
     account.monthlyUsages = (res.data ?? []).reversed.toList();
     notifyListenersSafe();
+    return true;
   }
 
   void _setStatus(ElectricStatus value) {

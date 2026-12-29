@@ -39,6 +39,12 @@ void main() {
     });
   });
 
+  test('a refresh that never reached the server is not an expired session', () {
+    // gotrue throws this when the token has to be refreshed while offline.
+    expect(isExpiredSessionError(AuthRetryableFetchException()), isFalse);
+    expect(isExpiredSessionError(const AuthException('refused')), isTrue);
+  });
+
   group('Requests behind the guard', () {
     test('a request that works is not retried', () async {
       var calls = 0;

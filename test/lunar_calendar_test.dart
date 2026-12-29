@@ -72,4 +72,15 @@ void main() {
       date = date.add(const Duration(days: 1));
     }
   });
+
+  test('the lunar day never falls outside 1..30', () {
+    var date = DateTime(2000);
+    while (date.year <= 2100) {
+      final lunar = LunarCalendar.solarToLunar(date.day, date.month, date.year);
+      expect(lunar.day, inInclusiveRange(1, 30), reason: '$date');
+      date = DateTime(date.year, date.month, date.day + 1);
+    }
+    final last = LunarCalendar.solarToLunar(7, 5, 2054);
+    expect((last.day, last.month), (30, 3));
+  });
 }

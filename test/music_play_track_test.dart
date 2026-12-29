@@ -493,4 +493,81 @@ void main() {
       vm.dispose();
     });
   });
+
+  testWidgets('a track on two shelves does not trap next in a loop', (
+    tester,
+  ) async {
+    vm = MusicViewModel(
+      resolveStream: (url) async => 'https://cdn/a',
+      playback: _SilentPlayback(),
+      findVideo: (_) async => null,
+      findHdVideo: (_) async => null,
+      discoverShelves: () async => [
+        MusicShelf(title: 'One', tracks: [_track('a'), _track('b')]),
+        MusicShelf(title: 'Two', tracks: [_track('a'), _track('c')]),
+      ],
+      videoEnabled: true,
+    );
+    await pumpHost(tester);
+    await tester.runAsync(() async {
+      await vm.loadHomeData();
+      await vm.playFromList(_track('b'));
+      vm.nextTrack();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(vm.currentTrack?.id, 'c');
+    });
+    vm.dispose();
+  });
+
+  testWidgets('next on a queue of one starts it over instead of pausing', (
+    tester,
+  ) async {
+    vm = MusicViewModel(
+      resolveStream: (url) async => 'https://cdn/a',
+      playback: _SilentPlayback(),
+      findVideo: (_) async => null,
+      findHdVideo: (_) async => null,
+      discoverShelves: () async => [
+        MusicShelf(title: 'One', tracks: [_track('a')]),
+      ],
+      videoEnabled: true,
+    );
+    await pumpHost(tester);
+    await tester.runAsync(() async {
+      await vm.loadHomeData();
+      await vm.playFromList(_track('a'));
+      vm.nextTrack();
+      expect(vm.isPlaying, isTrue);
+      vm.toggleShuffle();
+      vm.nextTrack();
+      expect(vm.isPlaying, isTrue);
+    });
+    vm.dispose();
+  });
+
+  testWidgets('a failed Discover refresh keeps the rows on screen', (
+    tester,
+  ) async {
+    var fetches = 0;
+    vm = MusicViewModel(
+      resolveStream: (url) async => 'https://cdn/a',
+      playback: _SilentPlayback(),
+      findVideo: (_) async => null,
+      findHdVideo: (_) async => null,
+      discoverShelves: () async {
+        if (fetches++ > 0) throw Exception('offline');
+        return [
+          MusicShelf(title: 'One', tracks: [_track('a')]),
+        ];
+      },
+      videoEnabled: true,
+    );
+    await pumpHost(tester);
+    await tester.runAsync(() async {
+      await vm.loadHomeData();
+      await vm.loadHomeData();
+    });
+    expect(vm.discoverTracks.map((t) => t.id), ['a']);
+    vm.dispose();
+  });
 }

@@ -31,6 +31,10 @@ class _FengShuiCompassScreenState extends State<FengShuiCompassScreen> {
   StreamSubscription<CompassEvent>? _compassSub;
   bool _sensorAvailable = true;
 
+  /// Runs until the first reading; past it the sensor is taken for missing.
+  Timer? _sensorTimeout;
+  static const _sensorWait = Duration(seconds: 5);
+
   /// Heading noise wobbles by fractions of a degree even on a still phone.
   /// Below this nothing visibly moves, so it is not worth a rebuild.
   static const _headingEpsilon = 0.5;
@@ -48,14 +52,23 @@ class _FengShuiCompassScreenState extends State<FengShuiCompassScreen> {
       await Geolocator.requestPermission();
     }
 
+    // The page may have been left while the permission prompt was up.
+    if (!mounted) return;
+
     final stream = FlutterCompass.events;
     if (stream == null) {
-      if (mounted) setState(() => _sensorAvailable = false);
+      setState(() => _sensorAvailable = false);
       return;
     }
+    // A phone without the sensor still hands out a stream, just a silent one.
+    _sensorTimeout = Timer(_sensorWait, () {
+      if (mounted) setState(() => _sensorAvailable = false);
+    });
     _compassSub = stream.listen((event) {
       final heading = event.heading;
       if (heading == null) return;
+      _sensorTimeout?.cancel();
+      if (!_sensorAvailable) setState(() => _sensorAvailable = true);
       final previous = _heading.value;
       if (previous != null && (heading - previous).abs() < _headingEpsilon) {
         return;
@@ -66,6 +79,7 @@ class _FengShuiCompassScreenState extends State<FengShuiCompassScreen> {
 
   @override
   void dispose() {
+    _sensorTimeout?.cancel();
     _compassSub?.cancel();
     _heading.dispose();
     super.dispose();

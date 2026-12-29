@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:do_x/constants/dimens.dart';
@@ -107,9 +105,9 @@ class _NewsScreenState<V extends NewsViewModel>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      if (_isVisible) _socketService.connect(context);
+      if (_isVisible) _socketService.acquire(vm, context);
     } else if (state == AppLifecycleState.paused) {
-      if (!Platform.isMacOS) _socketService.disconnect();
+      _socketService.release(vm);
     }
   }
 
@@ -118,9 +116,9 @@ class _NewsScreenState<V extends NewsViewModel>
     if (visible == _isVisible || !mounted) return;
     _isVisible = visible;
     if (visible) {
-      _socketService.connect(context);
+      _socketService.acquire(vm, context);
     } else {
-      if (!Platform.isMacOS) _socketService.disconnect();
+      _socketService.release(vm);
     }
   }
 

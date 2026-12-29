@@ -225,7 +225,7 @@ class ImageGeometryRequest {
 Uint8List? prepareSource(ImageLoadRequest request) {
   final decoded = img.decodeImage(request.bytes);
   if (decoded == null) return null;
-  final resized = _downscale(decoded, request.maxEdge);
+  final resized = _downscale(_toTrueColor(decoded), request.maxEdge);
   // PNG so repeated crop/rotate rounds don't stack JPEG artefacts; the export
   // is the only step that encodes lossily.
   return img.encodePng(resized);
@@ -294,6 +294,36 @@ void applyMatrix(img.Image image, List<double> matrix) {
           fromBytes,
     );
   }
+}
+
+/// Every step after this one writes red, green and blue. A palette image would
+/// take those for palette indices, and a grayscale one has nowhere to put them.
+img.Image _toTrueColor(img.Image image) {
+  if (!image.hasPalette && image.numChannels >= 3) return image;
+  final result = img.Image(
+    width: image.width,
+    height: image.height,
+    numChannels: 4,
+  );
+  final toBytes = _channelMax / image.maxChannelValue;
+  final isGray = !image.hasPalette && image.numChannels < 3;
+  for (final pixel in image) {
+    // A palette pixel answers with its colour, already 0..255.
+    final scale = image.hasPalette ? 1 : toBytes;
+    final r = pixel.r * scale;
+    result.setPixelRgba(
+      pixel.x,
+      pixel.y,
+      r,
+      isGray ? r : pixel.g * scale,
+      isGray ? r : pixel.b * scale,
+      // The second channel of a gray image is its alpha.
+      isGray
+          ? (image.numChannels == 2 ? pixel.g * scale : _channelMax)
+          : pixel.a * scale,
+    );
+  }
+  return result;
 }
 
 img.Image _downscale(img.Image image, int maxEdge) {

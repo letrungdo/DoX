@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:do_x/constants/enum/market_code.dart';
 import 'package:do_x/model/rate_push_model.dart';
 import 'package:do_x/services/fx_rate_service.dart';
@@ -17,7 +18,9 @@ class MacOSStatusBarService {
   /// Initializes the status bar service and listens for market updates.
   void init(WebSocketService webSocketService) {
     if (!Platform.isMacOS) return;
-    _socketService = webSocketService;
+    // The status bar shows the price whatever page is open, so it holds the
+    // feed for the life of the app.
+    _socketService = webSocketService..acquire(this);
 
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {

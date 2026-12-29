@@ -173,4 +173,38 @@ void main() {
       expect(red.r, lessThan(120));
     });
   });
+
+  group('source images that are not plain RGB', () {
+    img.Image prepared(img.Image source) => img.decodePng(
+      prepareSource(ImageLoadRequest(bytes: img.encodePng(source)))!,
+    )!;
+
+    test('a palette image keeps its colours through a matrix', () {
+      final source = img.Image(width: 2, height: 1, withPalette: true)
+        ..palette!.setRgb(0, 23, 15, 120)
+        ..palette!.setRgb(1, 159, 40, 200);
+      source.setPixelIndex(1, 0, 1);
+
+      final image = prepared(source);
+      applyMatrix(image, identityMatrix());
+
+      final first = image.getPixel(0, 0);
+      final second = image.getPixel(1, 0);
+      expect((first.r, first.g, first.b), (23, 15, 120));
+      expect((second.r, second.g, second.b), (159, 40, 200));
+    });
+
+    test('a grayscale image is gray in every channel', () {
+      final source = img.Image(width: 1, height: 1, numChannels: 1)
+        ..setPixelR(0, 0, 200);
+
+      final image = prepared(source);
+      applyMatrix(image, saturationMatrix(-1));
+
+      final pixel = image.getPixel(0, 0);
+      expect(pixel.r, closeTo(200, 1));
+      expect(pixel.g, closeTo(200, 1));
+      expect(pixel.b, closeTo(200, 1));
+    });
+  });
 }

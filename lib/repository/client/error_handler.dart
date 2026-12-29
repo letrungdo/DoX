@@ -30,11 +30,16 @@ class ConnectionError {
     this.message,
     this.statusCode,
     this.resultString,
+    this.clientType,
   });
   final ApiErrorType? type;
   final String? message;
   final int? statusCode;
   final String? resultString;
+
+  /// Which API answered, when one did: signing in again only helps if it is to
+  /// the service that refused.
+  final ClientType? clientType;
 }
 
 class Result<T> {
@@ -139,6 +144,7 @@ class Result<T> {
                   type: ApiErrorType.unauthorized, //
                   message: response?.statusMessage,
                   statusCode: statusCode,
+                  clientType: error is FXDioError ? error.clientType : null,
                 ),
               );
             default:

@@ -5,8 +5,10 @@ import 'package:auto_route/auto_route.dart';
 import 'package:camera/camera.dart';
 import 'package:carousel_slider/carousel_controller.dart';
 import 'package:collection/collection.dart';
+import 'package:dio/dio.dart';
 import 'package:do_x/constants/enum/overlay_type.dart';
 import 'package:do_x/extensions/context_extensions.dart';
+import 'package:do_x/repository/client/error_handler.dart';
 import 'package:do_x/router/app_router.gr.dart';
 import 'package:do_x/screen/modal/crop_image_modal.dart';
 import 'package:do_x/services/my_life/my_life_service.dart';
@@ -69,7 +71,6 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
     final imageData = await xFile.readAsBytes();
     unawaited(tempFileService.delete(xFile.path));
     if (!context.mounted) return;
-    _videoCroped = null;
     _openCropImage(imageData);
   }
 
@@ -129,6 +130,8 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
   }
 
   void cancelUpload() {
+    cancelRequest("upload");
+    setBusy(false);
     _clearInput();
   }
 
@@ -202,7 +205,7 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
     );
   }
 
-  Future<UploadedFile?> _uploadImage() async {
+  Future<Result<UploadedFile>> _uploadImage(CancelToken token) async {
     final imgData = await FlutterImageCompress.compressWithList(
       _croppedImage!, //
       minWidth: 1020,
@@ -212,45 +215,51 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
     final uploadRes = await _uploadService.uploadImage(
       data: imgData, //
       user: appData.user!,
-      cancelToken: cancelToken,
+      cancelToken: token,
     );
-    if (uploadRes.isError) {
-      return null;
-    }
-    final thumbnail = uploadRes.data!;
-    logger.d("thumbnailUrl: ${thumbnail.url}");
-    return thumbnail;
+    logger.d("thumbnailUrl: ${uploadRes.data?.url}");
+    return uploadRes;
   }
 
-  Future<UploadedFile?> _uploadVideo(Uint8List videoCompressed) async {
+  Future<Result<UploadedFile>> _uploadVideo(
+    Uint8List videoCompressed,
+    CancelToken token,
+  ) async {
     logger.d(
       "upload video size: ${(videoCompressed.lengthInBytes / 1024 / 1024).toStringAsFixed(2)} MB",
     );
     final uploadRes = await _uploadService.uploadVideo(
       data: videoCompressed, //
       user: appData.user!,
-      cancelToken: cancelToken,
+      cancelToken: token,
     );
-    if (uploadRes.isError) {
-      return null;
-    }
-    final video = uploadRes.data!;
-    logger.d("videoUrl: ${video.url}");
-    return video;
+    logger.d("videoUrl: ${uploadRes.data?.url}");
+    return uploadRes;
   }
 
   Future<void> _postImage() async {
     renewCancelToken("upload image");
     setBusy(true);
 
-    final thumbnail = await _uploadImage();
+    // Cancelled by the user, or by the next upload taking over: either way what
+    // is on screen by now is no longer this one's.
+    final token = cancelToken;
+    final upload = await _uploadImage(token);
+    if (token.isCancelled) return;
+    if (upload.isError) {
+      setBusy(false);
+      // ignore: use_build_context_synchronously
+      showAppError(context, upload.error, onRetry: _postImage);
+      return;
+    }
+    final thumbnail = upload.data;
 
     final resPost = await _myLifeService.postImage(
       thumbnail?.url, //
       md5: thumbnail?.md5,
       overlayType: OverlayType.options[overlayIndex],
       user: appData.user!,
-      cancelToken: cancelToken,
+      cancelToken: token,
       caption: caption,
       reviewCaption: reviewCaption,
       reviewRating: reviewRating,
@@ -260,6 +269,7 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
       textColor: overlayTextColor,
       bgColors: [overlayBgColor, overlayBgColor],
     );
+    if (token.isCancelled) return;
     setBusy(false);
     if (resPost.isError) {
       showAppError(
@@ -282,15 +292,25 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
     renewCancelToken("upload video");
     setBusy(true);
 
-    final [thumbnail, video] = await Future.wait([
-      _uploadImage(), //
-      _uploadVideo(videoCroped!),
+    final token = cancelToken;
+    final uploads = await Future.wait([
+      _uploadImage(token), //
+      _uploadVideo(videoCroped!, token),
     ]);
+    if (token.isCancelled) return;
+    final failed = uploads.firstWhereOrNull((upload) => upload.isError);
+    if (failed != null) {
+      setBusy(false);
+      // ignore: use_build_context_synchronously
+      showAppError(context, failed.error, onRetry: _postVideo);
+      return;
+    }
+    final [thumbnail, video] = [for (final upload in uploads) upload.data];
 
     final resPost = await _myLifeService.postVideo(
       overlayType: OverlayType.values[overlayIndex],
       user: appData.user!,
-      cancelToken: cancelToken,
+      cancelToken: token,
       thumbnailUrl: thumbnail?.url, //
       videoUrl: video?.url,
       // The moment is identified by the video it carries, not by its cover.
@@ -304,6 +324,7 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
       textColor: overlayTextColor,
       bgColors: [overlayBgColor, overlayBgColor],
     );
+    if (token.isCancelled) return;
     setBusy(false);
     if (resPost.isError) {
       showAppError(
@@ -328,11 +349,15 @@ class MyLifeViewModel extends CoreViewModel with MyLifeOverlays {
 
   void _onCropped(Uint8List imgData) async {
     _croppedImage = imgData;
+    // Only now is the photo chosen: a video waiting to be sent stays one if the
+    // crop sheet is closed instead.
+    _videoCroped = null;
     notifyListenersSafe();
   }
 
   void capture() async {
     final dataImg = await _cameraState?.takePicture();
+    if (dataImg == null) return;
     _croppedImage = dataImg;
     notifyListenersSafe();
   }

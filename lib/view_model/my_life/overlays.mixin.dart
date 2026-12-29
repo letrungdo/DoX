@@ -88,6 +88,9 @@ mixin MyLifeOverlays on CoreViewModel {
     _reviewCaption = null;
     _reviewRating = 0;
     _caption = null;
+    // The carousel is rebuilt on its first page for the next photo, without
+    // reporting it.
+    _overlayIndex = 0;
   }
 
   void _getLocation() async {

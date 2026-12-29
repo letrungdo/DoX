@@ -37,6 +37,7 @@ class ChickenImportData {
 /// Every date in the file is a solar (Gregorian) date, the same as storage:
 /// {
 ///   "batches": [{ "name", "incubationDate", "quantity", "actualHatchDate"?,
+///                 "deadQuantity"?, "keptQuantity"?,
 ///                 "sales"?: [{"date", "amount", "quantity"?, "note"?}],
 ///                 "vaccinations"?: [{"title", "date", "completed"?}],
 ///                 "expenses"?: [{"type", "amount", "date", "note"?}],
@@ -77,6 +78,8 @@ class ChickenImportService {
       name: json['name'] as String,
       incubationDate: DateTime.parse(json['incubationDate'] as String),
       quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+      deadQuantity: (json['deadQuantity'] as num?)?.toInt() ?? 0,
+      keptQuantity: (json['keptQuantity'] as num?)?.toInt() ?? 0,
       actualHatchDate: _date(json['actualHatchDate']),
       sales: ((json['sales'] as List?) ?? [])
           .map((e) => _parseBatchSale(e))

@@ -52,17 +52,18 @@ class UpdateController extends ChangeNotifier {
     final url = storageService.getPendingUpdateUrl();
     if (version == null || url == null) return;
 
-    // Already installed (running version >= pending): drop the stale record.
-    if (!updateService.isNewerThanCurrent(version)) {
-      await _clearAndDelete();
-      return;
-    }
-
+    // Set before the check below, which needs it to find the APK to delete.
     _update = AppUpdateInfo(
       version: version,
       apkUrl: url,
       releaseNotes: storageService.getPendingUpdateNotes(),
     );
+
+    // Already installed (running version >= pending): drop the stale record.
+    if (!updateService.isNewerThanCurrent(version)) {
+      await _clearAndDelete();
+      return;
+    }
 
     final done = storageService.getPendingUpdateDone();
     if (done && await _apkExists(_update!)) {

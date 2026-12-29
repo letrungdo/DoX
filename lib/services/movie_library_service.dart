@@ -92,6 +92,7 @@ class MovieLibraryService {
     int page = 1,
     int pageSize = 20,
     MovieLibraryBatchCallback? onBatch,
+    bool Function()? isCancelled,
   }) {
     return _getMovies(
       watchedOnly: true,
@@ -99,6 +100,7 @@ class MovieLibraryService {
       page: page,
       pageSize: pageSize,
       onBatch: onBatch,
+      isCancelled: isCancelled,
     );
   }
 
@@ -107,6 +109,7 @@ class MovieLibraryService {
     int page = 1,
     int pageSize = 20,
     MovieLibraryBatchCallback? onBatch,
+    bool Function()? isCancelled,
   }) {
     return _getMovies(
       favoritesOnly: true,
@@ -114,6 +117,7 @@ class MovieLibraryService {
       page: page,
       pageSize: pageSize,
       onBatch: onBatch,
+      isCancelled: isCancelled,
     );
   }
 
@@ -189,6 +193,7 @@ class MovieLibraryService {
     int page = 1,
     int pageSize = 20,
     MovieLibraryBatchCallback? onBatch,
+    bool Function()? isCancelled,
   }) async {
     final user = supabase.auth.currentUser;
     if (user == null) return const MovieResponse(movies: [], total: 0);
@@ -208,6 +213,13 @@ class MovieLibraryService {
       query = query.eq('is_favorite', true);
     }
 
+    // Titles are not stored, so a search has to look through every row, not
+    // only the first page of them. It answers in one go; there is no page two.
+    final isSearching = searchQuery.trim().isNotEmpty;
+    if (isSearching && page > 1) {
+      return const MovieResponse(movies: [], total: 0);
+    }
+
     final from = (page - 1) * pageSize;
     final to = from + pageSize - 1;
 
@@ -224,10 +236,12 @@ class MovieLibraryService {
 
     // The page and its total go out together: neither needs the other, and
     // asking for the count only once the page was back doubled the wait.
+    final ordered = query.order(
+      watchedOnly ? 'watched_at' : 'updated_at',
+      ascending: false,
+    );
     final results = await Future.wait<Object>([
-      query
-          .order(watchedOnly ? 'watched_at' : 'updated_at', ascending: false)
-          .range(from, to),
+      isSearching ? ordered : ordered.range(from, to),
       filteredCountQuery.count(CountOption.exact),
     ]);
 
@@ -242,6 +256,7 @@ class MovieLibraryService {
     const hydrationBatchSize = 6;
 
     for (var offset = 0; offset < rows.length; offset += hydrationBatchSize) {
+      if (isCancelled?.call() ?? false) break;
       final end = (offset + hydrationBatchSize).clamp(0, rows.length);
       final batch = rows.sublist(offset, end);
       final hydrated = await Future.wait(
@@ -261,7 +276,7 @@ class MovieLibraryService {
 
     return MovieResponse(
       movies: items.map((item) => item.movie).toList(),
-      total: totalCount,
+      total: isSearching ? items.length : totalCount,
     );
   }
 

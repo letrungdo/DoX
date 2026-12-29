@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/model/chicken/chicken_batch.dart';
 import 'package:do_x/services/storage_service.dart';
+import 'package:do_x/view_model/app_view_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -398,8 +399,7 @@ class NotificationService {
 
   AppLocalizations _localizations() {
     final languageCode =
-        storageService.getLocale() ??
-        PlatformDispatcher.instance.locale.languageCode;
+        storageService.getLocale() ?? AppViewModel.defaultLocale.languageCode;
     final locale = AppLocalizations.supportedLocales.firstWhere(
       (item) => item.languageCode == languageCode,
       orElse: () => AppLocalizations.supportedLocales.first,

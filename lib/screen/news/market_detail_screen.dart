@@ -16,6 +16,7 @@ import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/chart/candle_chart_view.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
 import 'package:do_x/widgets/loading.dart';
+import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -48,6 +49,16 @@ class _MarketDetailScreenState
   void onResume() {
     super.onResume();
     vm.onRefresh();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed) {
+      vm.resumeLive();
+    } else if (state == AppLifecycleState.paused) {
+      vm.pauseLive();
+    }
   }
 
   @override
@@ -118,9 +129,23 @@ class _MarketDetailScreenState
   Widget _buildChart(MarketDetailViewModel vm) {
     return SizedBox(
       height: 280,
-      child: vm.candles.isEmpty
+      child: vm.candles.isNotEmpty
+          ? CandleChartView(candles: vm.candles, precision: 3)
+          : vm.isLoading
           ? const Center(child: Loading())
-          : CandleChartView(candles: vm.candles, precision: 3),
+          : _buildNoChart(vm),
+    );
+  }
+
+  Widget _buildNoChart(MarketDetailViewModel vm) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 12,
+      children: [
+        Text(l10n.marketNoChartData, style: context.textTheme.secondary),
+        AppButton(onPressed: vm.onRefresh, child: Text(l10n.retry)),
+      ],
     );
   }
 

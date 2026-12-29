@@ -1466,6 +1466,24 @@ abstract class AppLocalizations {
   /// **'Revoke access'**
   String get revokeAccess;
 
+  /// No description provided for @revokeAccessFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not revoke access. Please try again.'**
+  String get revokeAccessFailed;
+
+  /// No description provided for @marketNoChartData.
+  ///
+  /// In en, this message translates to:
+  /// **'No chart data for this timeframe.'**
+  String get marketNoChartData;
+
+  /// No description provided for @electricLoginRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong username or password.'**
+  String get electricLoginRejected;
+
   /// No description provided for @viewChickenDataFrom.
   ///
   /// In en, this message translates to:

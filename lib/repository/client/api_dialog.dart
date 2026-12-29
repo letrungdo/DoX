@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/extensions/string_extensions.dart';
+import 'package:do_x/repository/client/dio_exception.dart';
 import 'package:do_x/repository/client/error_handler.dart';
 import 'package:do_x/router/app_router.gr.dart';
 import 'package:do_x/utils/app_dialog.dart';
@@ -40,8 +41,11 @@ class ApiDialog {
     List<ActionProps>? actions;
 
     switch (error.type) {
-      case ApiErrorType.sessionTimeout:
-      case ApiErrorType.unauthorized:
+      // The login page behind this button is My Life's own. For any other
+      // service it is a dead end that replaces the whole app.
+      case ApiErrorType.sessionTimeout || ApiErrorType.unauthorized
+          when error.clientType == ClientType.myLife ||
+              error.clientType == ClientType.firebase:
         title = context.l10n.sessionExpired;
         message = context.l10n.pleaseLoginAgain;
         actions = [
@@ -52,6 +56,12 @@ class ApiDialog {
             text: context.l10n.logout,
           ),
         ];
+        break;
+      case ApiErrorType.sessionTimeout:
+      case ApiErrorType.unauthorized:
+        message = (error.message ?? context.l10n.anErrorOccurred)
+            .withStatusCode(error.statusCode);
+        actions = genActions(alwayShowRetry: onRetry != null);
         break;
       case ApiErrorType.businessError:
         title = context.l10n.error;
