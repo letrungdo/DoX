@@ -797,8 +797,14 @@ abstract class AppLocalizations {
   /// No description provided for @lunarFolkNote.
   ///
   /// In en, this message translates to:
-  /// **'From the 12 day officers of the folk almanac, for reference only.'**
+  /// **'From the 12 day officers of the old almanac; stars and birth year are not considered. For reference only.'**
   String get lunarFolkNote;
+
+  /// No description provided for @lunarUnluckyDayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: by custom no major undertaking starts on this day, even under a good officer.'**
+  String lunarUnluckyDayNote(String name);
 
   /// No description provided for @lunarDayOff.
   ///
@@ -839,7 +845,7 @@ abstract class AppLocalizations {
   /// No description provided for @lunarActivityName.
   ///
   /// In en, this message translates to:
-  /// **'{id, select, wedding{weddings} opening{opening a business} construction{breaking ground} travel{travel} contract{signing contracts} moving{moving house} newJob{starting a new job} study{starting studies} wealth{seeking wealth} worship{worship} medical{medical treatment} demolition{demolition} harvest{harvesting, collecting debts} storing{storing goods} planting{planting} reconcile{reconciliation} cleaning{cleaning} filling{filling and embanking} burial{burials} lawsuit{lawsuits, disputes} risky{risky ventures} other{}}'**
+  /// **'{id, select, wedding{weddings} opening{opening a business} construction{breaking ground} travel{travel} contract{signing contracts} moving{moving house} newJob{starting a new job} study{starting studies} wealth{seeking wealth} worship{worship} medical{medical treatment} demolition{demolition} harvest{harvesting, collecting debts} storing{storing goods} planting{planting} reconcile{reconciliation} cleaning{cleaning} filling{filling and embanking} burial{burials} lawsuit{lawsuits, disputes} risky{risky ventures} repair{repairs} hunting{hunting, fishing} bed{setting up a bed} other{}}'**
   String lunarActivityName(String id);
 
   /// No description provided for @lunarHolidayName.

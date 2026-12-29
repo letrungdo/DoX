@@ -72,6 +72,61 @@ void main() {
       expect(repeats, 12);
     });
 
+    test('agrees with the Hiệp kỷ biện phương thư', () {
+      void check(
+        DayOfficer officer, {
+        List<AlmanacActivity> good = const [],
+        List<AlmanacActivity> avoid = const [],
+      }) {
+        expect(officer.good, containsAll(good), reason: officer.name);
+        expect(officer.avoid, containsAll(avoid), reason: officer.name);
+      }
+
+      check(DayOfficer.kien, avoid: [AlmanacActivity.construction]);
+      check(
+        DayOfficer.tru,
+        good: [AlmanacActivity.medical, AlmanacActivity.cleaning],
+      );
+      check(
+        DayOfficer.man,
+        good: [AlmanacActivity.opening, AlmanacActivity.wealth],
+        avoid: [AlmanacActivity.newJob, AlmanacActivity.medical],
+      );
+      check(DayOfficer.binh, good: [AlmanacActivity.repair]);
+      check(DayOfficer.dinh, avoid: [AlmanacActivity.medical]);
+      check(
+        DayOfficer.chap,
+        good: [AlmanacActivity.hunting],
+        avoid: [AlmanacActivity.opening],
+      );
+      check(
+        DayOfficer.pha,
+        good: [AlmanacActivity.demolition, AlmanacActivity.medical],
+      );
+      check(DayOfficer.nguy, good: [AlmanacActivity.bed]);
+      check(
+        DayOfficer.thanh,
+        good: [AlmanacActivity.wedding, AlmanacActivity.study],
+      );
+      check(
+        DayOfficer.thu,
+        good: [AlmanacActivity.wealth],
+        avoid: [AlmanacActivity.newJob, AlmanacActivity.burial],
+      );
+      check(
+        DayOfficer.khai,
+        good: [AlmanacActivity.construction, AlmanacActivity.opening],
+        avoid: [AlmanacActivity.burial],
+      );
+      check(DayOfficer.be, good: [AlmanacActivity.filling]);
+    });
+
+    test('every activity is used by some officer', () {
+      expect({
+        for (final o in DayOfficer.values) ...[...o.good, ...o.avoid],
+      }, AlmanacActivity.values.toSet());
+    });
+
     test('never advises for and against the same thing', () {
       for (final officer in DayOfficer.values) {
         expect(

@@ -393,7 +393,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get lunarFolkNote =>
-      'Theo 12 trực trong lịch dân gian, chỉ để tham khảo.';
+      'Theo 12 trực trong lịch cổ, chưa xét sao và tuổi. Chỉ để tham khảo.';
+
+  @override
+  String lunarUnluckyDayNote(String name) {
+    return 'Ngày $name: dân gian kiêng khởi sự việc lớn, dù trực tốt.';
+  }
 
   @override
   String get lunarDayOff => 'Nghỉ lễ';
@@ -488,6 +493,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'burial': 'an táng',
       'lawsuit': 'kiện tụng, tranh chấp',
       'risky': 'việc mạo hiểm',
+      'repair': 'tu sửa nhà cửa, đường sá',
+      'hunting': 'săn bắt, đánh cá',
+      'bed': 'kê giường',
       'other': '',
     });
     return '$_temp0';

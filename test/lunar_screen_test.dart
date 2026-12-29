@@ -97,6 +97,17 @@ void main() {
     expect(find.byType(ZodiacIcon), findsNWidgets(10));
   });
 
+  testWidgets('warns about big undertakings on a Tam nương day only', (
+    tester,
+  ) async {
+    final warning = find.textContaining('kiêng khởi sự việc lớn');
+    // The 22nd and 21st of the eleventh lunar month.
+    await pump(tester, LunarDayDetails(date: DateTime(2026, 12, 30)));
+    expect(warning, findsOneWidget);
+    await pump(tester, LunarDayDetails(date: DateTime(2026, 12, 29)));
+    expect(warning, findsNothing);
+  });
+
   testWidgets('shows harmonious signs and the next solar term', (tester) async {
     await pump(tester, LunarDayDetails(date: DateTime(2026, 12, 28)));
 

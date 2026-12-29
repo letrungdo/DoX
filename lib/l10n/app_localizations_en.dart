@@ -392,7 +392,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lunarFolkNote =>
-      'From the 12 day officers of the folk almanac, for reference only.';
+      'From the 12 day officers of the old almanac; stars and birth year are not considered. For reference only.';
+
+  @override
+  String lunarUnluckyDayNote(String name) {
+    return '$name: by custom no major undertaking starts on this day, even under a good officer.';
+  }
 
   @override
   String get lunarDayOff => 'Day off';
@@ -487,6 +492,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'burial': 'burials',
       'lawsuit': 'lawsuits, disputes',
       'risky': 'risky ventures',
+      'repair': 'repairs',
+      'hunting': 'hunting, fishing',
+      'bed': 'setting up a bed',
       'other': '',
     });
     return '$_temp0';

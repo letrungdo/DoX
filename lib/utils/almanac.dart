@@ -24,22 +24,27 @@ enum AlmanacActivity {
   burial,
   lawsuit,
   risky,
+  repair,
+  hunting,
+  bed,
 }
 
 /// The twelve day officers (12 trực), in cycle order. Names are l10n select
 /// keys of `lunarOfficerName`.
 ///
-/// Almanacs differ in the details. Where the ones consulted (xemngay.com,
-/// chogia.vn) contradict each other on an activity, it is left out.
+/// Almanacs differ in the details. The base is chapter 10 of the Hiệp kỷ biện
+/// phương thư (協紀辨方書), the Qing court's reference on choosing days, read
+/// together with the Vietnamese "việc hạp và kỵ của 12 trực" and present-day
+/// Vietnamese almanacs. An activity they contradict each other on, such as a
+/// wedding on a Kiến or Khai day, is on neither list.
 enum DayOfficer {
   kien(
-    good: [
-      AlmanacActivity.travel,
-      AlmanacActivity.wedding,
-      AlmanacActivity.opening,
-      AlmanacActivity.newJob,
+    good: [AlmanacActivity.travel, AlmanacActivity.opening],
+    avoid: [
+      AlmanacActivity.construction,
+      AlmanacActivity.burial,
+      AlmanacActivity.medical,
     ],
-    avoid: [AlmanacActivity.construction, AlmanacActivity.burial],
   ),
   tru(
     good: [
@@ -47,47 +52,54 @@ enum DayOfficer {
       AlmanacActivity.medical,
       AlmanacActivity.worship,
     ],
-    avoid: [
-      AlmanacActivity.wedding,
-      AlmanacActivity.opening,
-      AlmanacActivity.newJob,
-    ],
+    avoid: [AlmanacActivity.wedding, AlmanacActivity.opening],
   ),
   man(
     good: [
-      AlmanacActivity.worship,
       AlmanacActivity.wealth,
       AlmanacActivity.storing,
+      AlmanacActivity.opening,
+      AlmanacActivity.worship,
     ],
     avoid: [
+      AlmanacActivity.newJob,
+      AlmanacActivity.medical,
       AlmanacActivity.burial,
       AlmanacActivity.lawsuit,
-      AlmanacActivity.medical,
     ],
   ),
   binh(
     good: [
+      AlmanacActivity.repair,
+      AlmanacActivity.filling,
       AlmanacActivity.reconcile,
-      AlmanacActivity.study,
-      AlmanacActivity.planting,
     ],
-    avoid: [AlmanacActivity.lawsuit, AlmanacActivity.risky],
+    avoid: [
+      AlmanacActivity.wedding,
+      AlmanacActivity.opening,
+      AlmanacActivity.construction,
+      AlmanacActivity.lawsuit,
+    ],
   ),
   dinh(
     good: [
-      AlmanacActivity.contract,
       AlmanacActivity.wedding,
+      AlmanacActivity.contract,
       AlmanacActivity.moving,
-      AlmanacActivity.wealth,
+      AlmanacActivity.study,
     ],
     avoid: [
       AlmanacActivity.lawsuit,
-      AlmanacActivity.travel,
       AlmanacActivity.medical,
+      AlmanacActivity.travel,
     ],
   ),
   chap(
-    good: [AlmanacActivity.storing],
+    good: [
+      AlmanacActivity.hunting,
+      AlmanacActivity.repair,
+      AlmanacActivity.planting,
+    ],
     avoid: [
       AlmanacActivity.travel,
       AlmanacActivity.moving,
@@ -105,7 +117,7 @@ enum DayOfficer {
     ],
   ),
   nguy(
-    good: [AlmanacActivity.worship],
+    good: [AlmanacActivity.worship, AlmanacActivity.bed],
     avoid: [
       AlmanacActivity.travel,
       AlmanacActivity.construction,
@@ -117,9 +129,10 @@ enum DayOfficer {
     good: [
       AlmanacActivity.wedding,
       AlmanacActivity.opening,
-      AlmanacActivity.travel,
-      AlmanacActivity.contract,
+      AlmanacActivity.construction,
       AlmanacActivity.moving,
+      AlmanacActivity.contract,
+      AlmanacActivity.travel,
       AlmanacActivity.study,
     ],
     avoid: [AlmanacActivity.lawsuit],
@@ -129,30 +142,34 @@ enum DayOfficer {
       AlmanacActivity.harvest,
       AlmanacActivity.wealth,
       AlmanacActivity.storing,
+      AlmanacActivity.hunting,
     ],
     avoid: [
       AlmanacActivity.construction,
-      AlmanacActivity.travel,
       AlmanacActivity.burial,
+      AlmanacActivity.travel,
+      AlmanacActivity.newJob,
     ],
   ),
   khai(
     good: [
       AlmanacActivity.opening,
+      AlmanacActivity.construction,
       AlmanacActivity.travel,
       AlmanacActivity.study,
       AlmanacActivity.newJob,
-      AlmanacActivity.wealth,
+      AlmanacActivity.medical,
     ],
     avoid: [AlmanacActivity.burial],
   ),
   be(
-    good: [AlmanacActivity.filling, AlmanacActivity.storing],
+    good: [AlmanacActivity.filling, AlmanacActivity.repair],
     avoid: [
       AlmanacActivity.opening,
-      AlmanacActivity.travel,
       AlmanacActivity.wedding,
+      AlmanacActivity.travel,
       AlmanacActivity.construction,
+      AlmanacActivity.newJob,
     ],
   );
 

@@ -191,6 +191,11 @@ class _AdviceCard extends StatelessWidget {
     final scheme = context.theme.colorScheme;
     final (d, m, y) = (date.day, date.month, date.year);
     final officer = DayOfficer.of(date);
+    final unluckyDay = Almanac.isTamNuong(lunar.day)
+        ? l10n.lunarTamNuong
+        : Almanac.isNguyetKy(lunar.day)
+        ? l10n.lunarNguyetKy
+        : null;
     final dayChi = LunarCalendar.chiOfDay(d, m, y);
     final conflict = Almanac.conflictingChi(dayChi);
     final nextTerm = LunarCalendar.nextSolarTerm(date);
@@ -215,6 +220,17 @@ class _AdviceCard extends StatelessWidget {
             title: l10n.lunarShouldAvoid,
             activities: officer.avoid,
           ),
+          if (unluckyDay != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.lunarUnluckyDayNote(unluckyDay),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: context.colors.warning,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           Text(
             l10n.lunarFolkNote,
