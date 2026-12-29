@@ -3,6 +3,7 @@ import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/utils/almanac.dart';
 import 'package:do_x/utils/lunar_calendar.dart';
 import 'package:do_x/utils/vietnam_holidays.dart';
+import 'package:do_x/widgets/lunar_tide_card.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/surface/surface_scope.dart';
 import 'package:do_x/widgets/zodiac_icon.dart';
@@ -10,7 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Everything the Lunar tab says about one solar day: its dates and holidays,
-/// what the folk almanac advises, and its good hours.
+/// what the folk almanac advises, its good hours and its tide.
 class LunarDayDetails extends StatelessWidget {
   const LunarDayDetails({super.key, required this.date});
 
@@ -27,6 +28,8 @@ class LunarDayDetails extends StatelessWidget {
         _AdviceCard(date: date, lunar: lunar),
         const SizedBox(height: Dimens.cardSpacing),
         _GoodHoursCard(date: date),
+        const SizedBox(height: Dimens.cardSpacing),
+        LunarTideCard(date: date),
       ],
     );
   }
@@ -83,8 +86,15 @@ class _SummaryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${l10n.lunarLunarDate} · '
-                      '${l10n.lunarWeekNumber(Almanac.isoWeek(date))}',
+                      l10n.lunarDayOf(LunarCalendar.canChiOfDay(d, m, y)),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.lunarYearLine(LunarCalendar.canChiOfYear(lunar.year))}'
+                      ' · ${l10n.lunarWeekNumber(Almanac.isoWeek(date))}',
                       style: text.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -100,7 +110,7 @@ class _SummaryCard extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final holiday in VietnamHoliday.of(date))
-                _Pill(
+                LunarPill(
                   icon: Icons.celebration_rounded,
                   label: holiday.isDayOff(y)
                       ? '${l10n.lunarHolidayName(holiday.name)} · '
@@ -110,7 +120,7 @@ class _SummaryCard extends StatelessWidget {
                       ? context.colors.danger
                       : context.colors.info,
                 ),
-              _Pill(
+              LunarPill(
                 icon: quality.isGood
                     ? Icons.wb_sunny_rounded
                     : Icons.nightlight_round,
@@ -122,13 +132,13 @@ class _SummaryCard extends StatelessWidget {
                     : scheme.onSurfaceVariant,
               ),
               if (Almanac.isTamNuong(lunar.day))
-                _Pill(
+                LunarPill(
                   icon: Icons.warning_amber_rounded,
                   label: l10n.lunarTamNuong,
                   color: context.colors.warning,
                 ),
               if (Almanac.isNguyetKy(lunar.day))
-                _Pill(
+                LunarPill(
                   icon: Icons.warning_amber_rounded,
                   label: l10n.lunarNguyetKy,
                   color: context.colors.warning,
@@ -136,24 +146,30 @@ class _SummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
+          // The day is up in the header, and the year barely changes: only the
+          // two pillars that are news get a tile.
           Row(
             children: [
-              _PillarTile(
-                label: l10n.lunarCanChiDay,
-                name: LunarCalendar.canChiOfDay(d, m, y),
-                chi: dayChi,
+              Expanded(
+                child: LunarTile(
+                  leading: ZodiacIcon(
+                    chi: LunarCalendar.chiOfMonth(lunar.month),
+                    size: Dimens.lunarZodiacTileSize,
+                  ),
+                  label: l10n.lunarCanChiMonth,
+                  value: LunarCalendar.canChiOfMonth(lunar.month, lunar.year),
+                ),
               ),
               const SizedBox(width: 8),
-              _PillarTile(
-                label: l10n.lunarCanChiMonth,
-                name: LunarCalendar.canChiOfMonth(lunar.month, lunar.year),
-                chi: LunarCalendar.chiOfMonth(lunar.month),
-              ),
-              const SizedBox(width: 8),
-              _PillarTile(
-                label: l10n.lunarCanChiYear,
-                name: LunarCalendar.canChiOfYear(lunar.year),
-                chi: LunarCalendar.chiOfYear(lunar.year),
+              Expanded(
+                child: LunarTile(
+                  leading: const ZodiacIcon(
+                    chi: 0,
+                    size: Dimens.lunarZodiacTileSize,
+                  ),
+                  label: l10n.lunarFirstHour,
+                  value: LunarCalendar.canChiOfZiHour(d, m, y),
+                ),
               ),
             ],
           ),
@@ -205,38 +221,30 @@ class _AdviceCard extends StatelessWidget {
             style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
           ),
           const Divider(height: 24),
-          _FactRow(
+          LunarFactRow(
             label: l10n.lunarOfficer,
             value: l10n.lunarOfficerName(officer.name),
           ),
-          _FactRow(
+          LunarFactRow(
             label: l10n.lunarConflictAge,
             value: LunarCalendar.chiName(conflict),
             chi: conflict,
           ),
-          _FactRow(
+          LunarFactRow(
             label: l10n.lunarHarmoniousAges,
             value: Almanac.harmoniousChis(dayChi)
                 .map(LunarCalendar.chiName)
                 .join(', '),
           ),
-          _FactRow(
+          LunarFactRow(
             label: l10n.lunarSolarTerm,
             value: LunarCalendar.solarTerm(d, m, y),
           ),
-          _FactRow(
+          LunarFactRow(
             label: l10n.lunarNextSolarTerm,
             value:
                 '${nextTerm.name} · '
                 '${DateFormat.yMd(localeName).format(nextTerm.date)}',
-          ),
-          _FactRow(
-            label: l10n.lunarTide,
-            value: l10n.lunarTideName(LunarCalendar.tide(lunar.day).name),
-          ),
-          _FactRow(
-            label: l10n.lunarCanChiHour,
-            value: LunarCalendar.canChiOfZiHour(d, m, y),
           ),
         ],
       ),
@@ -263,29 +271,13 @@ class _GoodHoursCard extends StatelessWidget {
             title: context.l10n.lunarGoodHours,
           ),
           const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const gap = 8.0;
-              // Six hours a day: rows of six, three or two all come out even.
-              final fit =
-                  (constraints.maxWidth + gap) ~/
-                  (Dimens.lunarHourTileMinWidth + gap);
-              final columns = fit >= 6 ? 6 : (fit >= 3 ? 3 : 2);
-              final width =
-                  (constraints.maxWidth - gap * (columns - 1)) / columns;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final hour in hours)
-                    SizedBox(
-                      // Floored so rounding never pushes the last one down.
-                      width: width.floorToDouble(),
-                      child: _HourTile(chi: hour.chi, range: hour.range),
-                    ),
-                ],
-              );
-            },
+          LunarTileGrid(
+            itemCount: hours.length,
+            minTileWidth: Dimens.lunarHourTileMinWidth,
+            // Six hours a day: rows of six, three or two all come out even.
+            columnsFor: (fit) => fit >= 6 ? 6 : (fit >= 3 ? 3 : 2),
+            itemBuilder: (i) =>
+                _HourTile(chi: hours[i].chi, range: hours[i].range),
           ),
         ],
       ),
@@ -319,8 +311,14 @@ class LunarSectionTitle extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.label, required this.color});
+/// A tinted one-line tag on the Lunar tab.
+class LunarPill extends StatelessWidget {
+  const LunarPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
 
   final IconData icon;
   final String label;
@@ -355,55 +353,95 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// One of the day, month and year pillars with its animal.
-class _PillarTile extends StatelessWidget {
-  const _PillarTile({
+/// A tinted tile of the Lunar tab: a picture, and a label over its value.
+class LunarTile extends StatelessWidget {
+  const LunarTile({
+    super.key,
+    required this.leading,
     required this.label,
-    required this.name,
-    required this.chi,
+    required this.value,
   });
 
+  final Widget leading;
   final String label;
-  final String name;
-  final int chi;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.theme.colorScheme;
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        decoration: BoxDecoration(
-          color: context.tintOnSurface(scheme.primary, amount: 0.08),
-          borderRadius: BorderRadius.circular(Dimens.radiusControlSmall),
-        ),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: context.tintOnSurface(scheme.primary, amount: 0.08),
+        borderRadius: BorderRadius.circular(Dimens.radiusControlSmall),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          leading,
+          const SizedBox(width: 6),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: scheme.onSurfaceVariant,
-                    ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(width: 4),
-                ZodiacIcon(chi: chi, size: Dimens.lunarZodiacInlineSize),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              name,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// Lays tiles out in equal columns, as many as [columnsFor] makes of the number
+/// that fit.
+class LunarTileGrid extends StatelessWidget {
+  const LunarTileGrid({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+    required this.minTileWidth,
+    required this.columnsFor,
+  });
+
+  final int itemCount;
+  final Widget Function(int index) itemBuilder;
+  final double minTileWidth;
+  final int Function(int fit) columnsFor;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 8.0;
+        final columns = columnsFor(
+          (constraints.maxWidth + gap) ~/ (minTileWidth + gap),
+        );
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (var i = 0; i < itemCount; i++)
+              // Floored so rounding never pushes the last one down.
+              SizedBox(width: width.floorToDouble(), child: itemBuilder(i)),
+          ],
+        );
+      },
     );
   }
 }
@@ -456,8 +494,14 @@ class _AdviceRow extends StatelessWidget {
   }
 }
 
-class _FactRow extends StatelessWidget {
-  const _FactRow({required this.label, required this.value, this.chi});
+/// A label and its value on one line of a Lunar card.
+class LunarFactRow extends StatelessWidget {
+  const LunarFactRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.chi,
+  });
 
   final String label;
   final String value;

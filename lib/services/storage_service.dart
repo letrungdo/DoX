@@ -279,6 +279,13 @@ class _StorageService {
     return raw == null ? null : DateTime.tryParse(raw);
   }
 
+  /// The tide station picked by hand, or null to follow the user's location.
+  String? getTideStation() => prefs.getString(StorageKey.tideStation);
+
+  Future<bool> setTideStation(String? value) => value == null
+      ? prefs.remove(StorageKey.tideStation)
+      : prefs.setString(StorageKey.tideStation, value);
+
   /// The country code the TV page was left on, if the user ever changed it.
   String? getTvCountry() => prefs.getString(StorageKey.tvCountry);
 

@@ -329,25 +329,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lunarSolarDate => 'Dương lịch';
 
   @override
-  String get lunarLunarDate => 'Âm lịch';
-
-  @override
   String get lunarLeapMonth => 'nhuận';
 
   @override
   String get lunarDayOfWeek => 'Thứ';
 
   @override
-  String get lunarCanChiDay => 'Ngày';
-
-  @override
   String get lunarCanChiMonth => 'Tháng';
-
-  @override
-  String get lunarCanChiYear => 'Năm';
-
-  @override
-  String get lunarCanChiHour => 'Giờ';
 
   @override
   String get lunarGoodDay => 'Ngày hoàng đạo';
@@ -557,6 +545,71 @@ class AppLocalizationsVi extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String lunarYearFrom(String name, String date) {
+    return '$name từ $date';
+  }
+
+  @override
+  String lunarYearLine(String name) {
+    return 'Âm lịch năm $name';
+  }
+
+  @override
+  String lunarDayOf(String name) {
+    return 'Ngày $name';
+  }
+
+  @override
+  String get lunarFirstHour => 'Giờ đầu (23–1h)';
+
+  @override
+  String get tideStation => 'Trạm thủy triều';
+
+  @override
+  String get tideChangeStation => 'Chạm để đổi trạm';
+
+  @override
+  String tideNearestStation(int km) {
+    return 'Gần bạn nhất, cách $km km';
+  }
+
+  @override
+  String get tideUseMyLocation => 'Dùng vị trí của tôi';
+
+  @override
+  String get tideLocationUnavailable =>
+      'Không lấy được vị trí. Hãy bật định vị và cấp quyền, hoặc chọn trạm.';
+
+  @override
+  String get tideTooFar => 'Bạn đang ở quá xa bờ biển Việt Nam. Hãy chọn trạm.';
+
+  @override
+  String get tideHigh => 'Nước lớn';
+
+  @override
+  String get tideLow => 'Nước ròng';
+
+  @override
+  String tideRising(String height, String time) {
+    return 'Đang lên, hiện $height · đỉnh lúc $time';
+  }
+
+  @override
+  String tideFalling(String height, String time) {
+    return 'Đang xuống, hiện $height · cạn nhất lúc $time';
+  }
+
+  @override
+  String get tideRange => 'Biên độ triều';
+
+  @override
+  String get tideNextPeak => 'Triều mạnh tới';
+
+  @override
+  String get tideNote =>
+      'Tính theo thiên văn, giờ Việt Nam, chưa gồm gió và nước dâng do bão. Trong sông, nước lên xuống trễ hơn. Chỉ để tham khảo, không dùng để đi biển. Dữ liệu: TICON-4, Open-Meteo, Copernicus Marine (CC BY 4.0).';
 
   @override
   String get rebootRouter => 'Khởi động lại router';

@@ -146,17 +146,20 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
   }
 
   Widget _buildMonthHeader(BuildContext context) {
-    final scheme = context.theme.colorScheme;
     final localeName = Localizations.localeOf(context).toString();
     final title = DateFormat.yMMMM(localeName).format(_focusedDay);
 
-    // Lunar year label from the 1st of the focused month.
-    final lunar = LunarCalendar.solarToLunar(
-      1,
-      _focusedDay.month,
-      _focusedDay.year,
+    // The lunar year turns in the middle of a January or February, so such a
+    // month carries both years and the day the new one starts.
+    int lunarYearOn(int month, int day) =>
+        LunarCalendar.solarToLunar(day, month, _focusedDay.year).year;
+    final month = _focusedDay.month;
+    final year = lunarYearOn(month, 1);
+    final nextYear = lunarYearOn(
+      month,
+      DateUtils.getDaysInMonth(_focusedDay.year, month),
     );
-    final canChiYear = LunarCalendar.canChiOfYear(lunar.year);
+    final l10n = context.l10n;
 
     return Row(
       children: [
@@ -173,25 +176,25 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
                 children: [
-                  ExcludeSemantics(
-                    child: ZodiacIcon(
-                      chi: LunarCalendar.chiOfYear(lunar.year),
-                      size: Dimens.lunarZodiacInlineSize,
-                    ),
+                  _buildYearLabel(
+                    context,
+                    year,
+                    l10n.lunarYearOf(LunarCalendar.canChiOfYear(year)),
                   ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      context.l10n.lunarYearOf(canChiYear),
-                      style: context.theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.primary,
-                        fontWeight: FontWeight.w600,
+                  if (nextYear != year)
+                    _buildYearLabel(
+                      context,
+                      nextYear,
+                      l10n.lunarYearFrom(
+                        LunarCalendar.canChiOfYear(nextYear),
+                        DateFormat.Md(localeName)
+                            .format(LunarCalendar.lunarToSolar(1, 1, nextYear)),
                       ),
                     ),
-                  ),
                 ],
               ),
             ],
@@ -200,6 +203,30 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
         AppIconButton(
           icon: Icons.chevron_right_rounded,
           onPressed: () => _shiftMonth(1),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildYearLabel(BuildContext context, int lunarYear, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: ZodiacIcon(
+            chi: LunarCalendar.chiOfYear(lunarYear),
+            size: Dimens.lunarZodiacInlineSize,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            style: context.theme.textTheme.bodyMedium?.copyWith(
+              color: context.theme.colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ],
     );

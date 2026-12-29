@@ -32,6 +32,22 @@ class LocationService {
     return null;
   }
 
+  /// The position when access was already granted, and null otherwise: never
+  /// raises the permission prompt.
+  Future<Position?> getPositionIfAllowed() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        return null;
+      }
+    } catch (e) {
+      logger.e(e.toString(), error: e);
+      return null;
+    }
+    return getCurrentPosition();
+  }
+
   Future<String> getCurrentTimeZone() async {
     try {
       _currentTimeZone ??=

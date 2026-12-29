@@ -1,18 +1,61 @@
 import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/screen/lunar_screen.dart';
+import 'package:do_x/services/location_service.dart';
+import 'package:do_x/services/storage_service.dart';
 import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/utils/almanac.dart';
-import 'package:do_x/utils/lunar_calendar.dart';
+import 'package:do_x/utils/tide.dart';
 import 'package:do_x/utils/vietnam_holidays.dart';
 import 'package:do_x/widgets/lunar_calendar_grid.dart';
 import 'package:do_x/widgets/lunar_day_details.dart';
+import 'package:do_x/widgets/lunar_tide_card.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/zodiac_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Hanoi unless told otherwise, with access granted only after asking.
+class _FakeLocationService extends LocationService {
+  _FakeLocationService({this.allowed = false, this.position = _hanoi});
+
+  static const _hanoi = (21.03, 105.85);
+
+  final bool allowed;
+  final (double, double)? position;
+
+  @override
+  Future<Position?> getPositionIfAllowed() async =>
+      allowed ? await getCurrentPosition() : null;
+
+  @override
+  Future<Position?> getCurrentPosition() async => switch (position) {
+    (final latitude, final longitude) => Position(
+      latitude: latitude,
+      longitude: longitude,
+      timestamp: DateTime(2026),
+      accuracy: 0,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: 0,
+      speedAccuracy: 0,
+    ),
+    null => null,
+  };
+}
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await storageService.init();
+    await storageService.setTideStation(null);
+  });
+
   Future<void> pump(
     WidgetTester tester,
     Widget child, {
@@ -50,8 +93,8 @@ void main() {
     expect(find.textContaining('Tuần 36'), findsOneWidget);
     expect(find.text('Nên làm'), findsOneWidget);
     expect(find.text('Nên tránh'), findsOneWidget);
-    // Hero, three pillars, the conflicting sign and six good hours.
-    expect(find.byType(ZodiacIcon), findsNWidgets(11));
+    // Hero, month and hour, the conflicting sign and six good hours.
+    expect(find.byType(ZodiacIcon), findsNWidgets(10));
   });
 
   testWidgets('shows harmonious signs and the next solar term', (tester) async {
@@ -82,6 +125,103 @@ void main() {
       }
     });
   }
+
+  testWidgets('names the day once and gives the hour its own tile', (
+    tester,
+  ) async {
+    await pump(tester, LunarDayDetails(date: DateTime(2026, 12, 29)));
+
+    expect(find.textContaining('Đinh Sửu'), findsOneWidget);
+    expect(find.text('Canh Tý'), findsNWidgets(2));
+    expect(find.textContaining('Bính Ngọ'), findsOneWidget);
+  });
+
+  testWidgets('the month Tết falls in names both lunar years', (tester) async {
+    Future<void> next() async {
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+      await tester.pumpAndSettle();
+    }
+
+    await pump(
+      tester,
+      const SizedBox(height: 1400, child: LunarScreen()),
+      // The test font is wider than the real one.
+      size: const Size(600, 1400),
+    );
+    // Walk to January 2027 from whatever month the test runs in.
+    final now = DateTime.now();
+    final months = (2027 - now.year) * 12 + 1 - now.month;
+    for (var i = 0; i < months.abs(); i++) {
+      if (months > 0) {
+        await next();
+      } else {
+        await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(find.text('Năm Bính Ngọ'), findsOneWidget);
+    expect(find.textContaining('Đinh Mùi từ'), findsNothing);
+
+    await next();
+    expect(find.text('Năm Bính Ngọ'), findsOneWidget);
+    expect(find.text('Đinh Mùi từ 6/2'), findsOneWidget);
+
+    await next();
+    expect(find.text('Năm Đinh Mùi'), findsOneWidget);
+    expect(find.text('Năm Bính Ngọ'), findsNothing);
+  });
+
+  group('tide station', () {
+    Widget card(_FakeLocationService service) => Provider<LocationService>(
+      create: (_) => service,
+      child: LunarTideCard(date: DateTime(2026, 12, 29)),
+    );
+    final myLocation = find.byIcon(Icons.my_location_rounded);
+
+    testWidgets('waits for a tap when access was never given', (tester) async {
+      await pump(tester, card(_FakeLocationService()));
+      expect(find.text('Vũng Tàu'), findsOneWidget);
+
+      await tester.tap(myLocation);
+      await tester.pumpAndSettle();
+      expect(find.text('Hòn Dấu (Hải Phòng)'), findsOneWidget);
+      expect(find.textContaining('Gần bạn nhất'), findsOneWidget);
+    });
+
+    testWidgets('follows the user at once when access is there', (
+      tester,
+    ) async {
+      await pump(tester, card(_FakeLocationService(allowed: true)));
+      expect(find.text('Hòn Dấu (Hải Phòng)'), findsOneWidget);
+    });
+
+    testWidgets('a picked station is kept over the location', (tester) async {
+      await pump(tester, card(_FakeLocationService(allowed: true)));
+      await tester.tap(find.text('Hòn Dấu (Hải Phòng)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sầm Sơn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sầm Sơn'), findsOneWidget);
+      expect(storageService.getTideStation(), TideStation.samSon.name);
+
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, card(_FakeLocationService(allowed: true)));
+      expect(find.text('Sầm Sơn'), findsOneWidget);
+    });
+
+    testWidgets('says why the location was no use', (tester) async {
+      await pump(tester, card(_FakeLocationService(position: null)));
+      await tester.tap(myLocation);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không lấy được vị trí'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, card(_FakeLocationService(position: (35.68, 139.77))));
+      await tester.tap(myLocation);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('quá xa bờ biển'), findsOneWidget);
+    });
+  });
 
   testWidgets('scrolls under the home indicator but ends above it', (
     tester,
@@ -141,7 +281,7 @@ void main() {
         for (final v in AlmanacActivity.values) l10n.lunarActivityName(v.name),
         for (final v in DayOfficer.values) l10n.lunarOfficerName(v.name),
         for (final v in Zodiac.values) l10n.lunarZodiacName(v.name),
-        for (final v in LunarTide.values) l10n.lunarTideName(v.name),
+        for (final v in TideStrength.values) l10n.lunarTideName(v.name),
       ];
       expect(names, everyElement(isNotEmpty));
     }

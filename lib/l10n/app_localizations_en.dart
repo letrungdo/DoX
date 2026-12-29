@@ -328,25 +328,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lunarSolarDate => 'Solar';
 
   @override
-  String get lunarLunarDate => 'Lunar';
-
-  @override
   String get lunarLeapMonth => 'leap';
 
   @override
   String get lunarDayOfWeek => 'Day';
 
   @override
-  String get lunarCanChiDay => 'Day';
-
-  @override
   String get lunarCanChiMonth => 'Month';
-
-  @override
-  String get lunarCanChiYear => 'Year';
-
-  @override
-  String get lunarCanChiHour => 'Hour';
 
   @override
   String get lunarGoodDay => 'Auspicious day';
@@ -556,6 +544,72 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String lunarYearFrom(String name, String date) {
+    return '$name from $date';
+  }
+
+  @override
+  String lunarYearLine(String name) {
+    return 'Lunar year of $name';
+  }
+
+  @override
+  String lunarDayOf(String name) {
+    return '$name day';
+  }
+
+  @override
+  String get lunarFirstHour => 'First hour (23–1h)';
+
+  @override
+  String get tideStation => 'Tide station';
+
+  @override
+  String get tideChangeStation => 'Tap to change station';
+
+  @override
+  String tideNearestStation(int km) {
+    return 'Nearest you, $km km away';
+  }
+
+  @override
+  String get tideUseMyLocation => 'Use my location';
+
+  @override
+  String get tideLocationUnavailable =>
+      'Couldn’t get your location. Check that location is on and allowed, or pick a station.';
+
+  @override
+  String get tideTooFar =>
+      'You are too far from the Vietnamese coast. Pick a station instead.';
+
+  @override
+  String get tideHigh => 'High tide';
+
+  @override
+  String get tideLow => 'Low tide';
+
+  @override
+  String tideRising(String height, String time) {
+    return 'Rising, now $height · high at $time';
+  }
+
+  @override
+  String tideFalling(String height, String time) {
+    return 'Falling, now $height · low at $time';
+  }
+
+  @override
+  String get tideRange => 'Daily range';
+
+  @override
+  String get tideNextPeak => 'Next strong tide';
+
+  @override
+  String get tideNote =>
+      'Astronomical prediction in Vietnam time, without wind or storm surge. Tides run later up rivers. For reference, not for navigation. Data: TICON-4, Open-Meteo, Copernicus Marine (CC BY 4.0).';
 
   @override
   String get rebootRouter => 'Reboot Router';

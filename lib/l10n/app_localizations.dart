@@ -680,12 +680,6 @@ abstract class AppLocalizations {
   /// **'Solar'**
   String get lunarSolarDate;
 
-  /// No description provided for @lunarLunarDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Lunar'**
-  String get lunarLunarDate;
-
   /// No description provided for @lunarLeapMonth.
   ///
   /// In en, this message translates to:
@@ -698,29 +692,11 @@ abstract class AppLocalizations {
   /// **'Day'**
   String get lunarDayOfWeek;
 
-  /// No description provided for @lunarCanChiDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day'**
-  String get lunarCanChiDay;
-
   /// No description provided for @lunarCanChiMonth.
   ///
   /// In en, this message translates to:
   /// **'Month'**
   String get lunarCanChiMonth;
-
-  /// No description provided for @lunarCanChiYear.
-  ///
-  /// In en, this message translates to:
-  /// **'Year'**
-  String get lunarCanChiYear;
-
-  /// No description provided for @lunarCanChiHour.
-  ///
-  /// In en, this message translates to:
-  /// **'Hour'**
-  String get lunarCanChiHour;
 
   /// No description provided for @lunarGoodDay.
   ///
@@ -871,6 +847,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{id, select, newYear{New Year’s Day} studentsDay{Vietnamese Students’ Day} partyFounding{Communist Party Foundation Day} valentine{Valentine’s Day} doctorsDay{Vietnamese Doctors’ Day} womensDay{International Women’s Day} happinessDay{International Day of Happiness} youthUnion{Youth Union Foundation Day} bookDay{Vietnam Book Day} reunification{Reunification Day} labourDay{Labour Day} dienBienPhu{Dien Bien Phu Victory Day} pioneers{Young Pioneers Foundation Day} hoChiMinhBirthday{Ho Chi Minh’s Birthday} childrensDay{Children’s Day} pressDay{Vietnam Press Day} familyDay{Vietnamese Family Day} warInvalids{War Invalids and Martyrs’ Day} tradeUnion{Trade Union Foundation Day} augustRevolution{August Revolution Day} nationalDay{National Day} capitalLiberation{Capital Liberation Day} entrepreneursDay{Vietnamese Entrepreneurs’ Day} vietnameseWomensDay{Vietnamese Women’s Day} halloween{Halloween} lawDay{Vietnam Law Day} teachersDay{Vietnamese Teachers’ Day} cultureDay{Vietnamese Culture Day} nationalResistance{National Resistance Day} armyDay{People’s Army Foundation Day} christmasEve{Christmas Eve} christmas{Christmas Day} tetEve{Lunar New Year’s Eve} tet1{Lunar New Year (Day 1)} tet2{Lunar New Year (Day 2)} tet3{Lunar New Year (Day 3)} nguyenTieu{First Full Moon Festival} hanThuc{Cold Food Festival} hungKings{Hung Kings’ Commemoration Day} buddhaBirthday{Buddha’s Birthday} doanNgo{Doan Ngo Festival} thatTich{That Tich Festival} vuLan{Vu Lan Festival} midAutumn{Mid-Autumn Festival} kitchenGods{Kitchen Gods’ Day} other{}}'**
   String lunarHolidayName(String id);
+
+  /// No description provided for @lunarYearFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} from {date}'**
+  String lunarYearFrom(String name, String date);
+
+  /// No description provided for @lunarYearLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar year of {name}'**
+  String lunarYearLine(String name);
+
+  /// No description provided for @lunarDayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} day'**
+  String lunarDayOf(String name);
+
+  /// No description provided for @lunarFirstHour.
+  ///
+  /// In en, this message translates to:
+  /// **'First hour (23–1h)'**
+  String get lunarFirstHour;
+
+  /// No description provided for @tideStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Tide station'**
+  String get tideStation;
+
+  /// No description provided for @tideChangeStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change station'**
+  String get tideChangeStation;
+
+  /// No description provided for @tideNearestStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest you, {km} km away'**
+  String tideNearestStation(int km);
+
+  /// No description provided for @tideUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get tideUseMyLocation;
+
+  /// No description provided for @tideLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t get your location. Check that location is on and allowed, or pick a station.'**
+  String get tideLocationUnavailable;
+
+  /// No description provided for @tideTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'You are too far from the Vietnamese coast. Pick a station instead.'**
+  String get tideTooFar;
+
+  /// No description provided for @tideHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High tide'**
+  String get tideHigh;
+
+  /// No description provided for @tideLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low tide'**
+  String get tideLow;
+
+  /// No description provided for @tideRising.
+  ///
+  /// In en, this message translates to:
+  /// **'Rising, now {height} · high at {time}'**
+  String tideRising(String height, String time);
+
+  /// No description provided for @tideFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling, now {height} · low at {time}'**
+  String tideFalling(String height, String time);
+
+  /// No description provided for @tideRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily range'**
+  String get tideRange;
+
+  /// No description provided for @tideNextPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Next strong tide'**
+  String get tideNextPeak;
+
+  /// No description provided for @tideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Astronomical prediction in Vietnam time, without wind or storm surge. Tides run later up rivers. For reference, not for navigation. Data: TICON-4, Open-Meteo, Copernicus Marine (CC BY 4.0).'**
+  String get tideNote;
 
   /// No description provided for @rebootRouter.
   ///

@@ -10,9 +10,6 @@ class LunarDate {
   const LunarDate(this.day, this.month, this.year, this.isLeap);
 }
 
-/// Tide strength read off the lunar day. Names are l10n select keys.
-enum LunarTide { spring, neap, medium }
-
 /// Solar <-> lunar conversion using Hồ Ngọc Đức's astronomical algorithm,
 /// pinned to Vietnam's timezone (UTC+7) so results match the local lunar
 /// calendar (which can differ from the Chinese one).
@@ -480,17 +477,5 @@ class LunarCalendar {
       name = solarTerm(day.day, day.month, day.year);
     } while (name == current);
     return (name: name, date: day);
-  }
-
-  /// Traditional tide strength (con nước) from the lunar day. Spring tides
-  /// (nước rong / triều cường) cluster around new and full moon; neap tides
-  /// (nước kém) around the quarters. This is a folk almanac approximation,
-  /// not a location-specific tide prediction.
-  static LunarTide tide(int lunarDay) {
-    const spring = {30, 1, 2, 3, 15, 16, 17, 18};
-    const neap = {7, 8, 9, 10, 22, 23, 24, 25};
-    if (spring.contains(lunarDay)) return LunarTide.spring;
-    if (neap.contains(lunarDay)) return LunarTide.neap;
-    return LunarTide.medium;
   }
 }

@@ -32,6 +32,9 @@ class StorageKey {
   static const showMyLifeTab = "showMyLifeTab";
   static const showElectricTab = "showElectricTab";
   static const showLunarTab = "showLunarTab";
+
+  /// Tide station picked by hand; unset means the one nearest the user.
+  static const tideStation = "tideStation";
   static const tabOrder = "tabOrder";
 
   static const movieBaseUrl = "movieBaseUrl";
