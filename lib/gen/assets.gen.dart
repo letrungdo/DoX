@@ -17,11 +17,14 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsAnimationGen {
   const $AssetsAnimationGen();
 
+  /// File path: assets/animation/confetti.json
+  String get confetti => 'assets/animation/confetti.json';
+
   /// File path: assets/animation/loading.json
   String get loading => 'assets/animation/loading.json';
 
   /// List of all assets
-  List<String> get values => [loading];
+  List<String> get values => [confetti, loading];
 }
 
 class $AssetsImagesGen {

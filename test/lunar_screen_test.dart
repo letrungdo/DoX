@@ -7,6 +7,7 @@ import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/utils/almanac.dart';
 import 'package:do_x/utils/tide.dart';
 import 'package:do_x/utils/vietnam_holidays.dart';
+import 'package:do_x/widgets/confetti_overlay.dart';
 import 'package:do_x/widgets/lunar_calendar_grid.dart';
 import 'package:do_x/widgets/lunar_day_details.dart';
 import 'package:do_x/widgets/lunar_tide_card.dart';
@@ -307,6 +308,34 @@ void main() {
     expect(find.textContaining('/'), findsOneWidget);
     // No week column: December 2026 ends in week 53.
     expect(find.text('53'), findsNothing);
+  });
+
+  testWidgets('picking a holiday throws confetti that clears itself', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const SizedBox(height: 1400, child: LunarScreen()),
+      size: const Size(600, 1400),
+    );
+    await tester.pumpAndSettle();
+    void pick(DateTime day) => tester
+        .widget<LunarCalendarGrid>(find.byType(LunarCalendarGrid))
+        .onDaySelected(day, day);
+    final confetti = find.byType(ConfettiOverlay);
+
+    // An ordinary day, then a day of remembrance.
+    for (final day in [DateTime(2026, 12, 29), DateTime(2026, 12, 19)]) {
+      pick(day);
+      await tester.pump();
+      expect(confetti, findsNothing);
+    }
+
+    pick(DateTime(2027, 1, 1));
+    await tester.pump();
+    expect(confetti, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(confetti, findsNothing);
   });
 
   // A `select` message silently renders nothing for a key it does not know.

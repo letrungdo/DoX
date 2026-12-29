@@ -9,6 +9,7 @@ import 'package:do_x/utils/lunar_calendar.dart';
 import 'package:do_x/utils/vietnam_holidays.dart';
 import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
+import 'package:do_x/widgets/confetti_overlay.dart';
 import 'package:do_x/widgets/lunar_calendar_grid.dart';
 import 'package:do_x/widgets/lunar_day_details.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
@@ -40,6 +41,10 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
     final now = DateTime.now();
     _selected = DateTime(now.year, now.month, now.day);
     _focusedDay = _selected;
+    // The overlay cannot take an entry while this page is still building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _celebrate(_selected);
+    });
   }
 
   @override
@@ -64,10 +69,20 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
     _select(DateTime(now.year, now.month, now.day));
   }
 
-  void _select(DateTime day) => setState(() {
-    _selected = day;
-    _focusedDay = day;
-  });
+  void _select(DateTime day, {DateTime? focused}) {
+    setState(() {
+      _selected = day;
+      _focusedDay = focused ?? day;
+    });
+    _celebrate(day);
+  }
+
+  /// Throws confetti when [day] is a holiday worth celebrating.
+  void _celebrate(DateTime day) {
+    if (VietnamHoliday.of(day).any((h) => h.isFestive)) {
+      ConfettiOverlay.show(context);
+    }
+  }
 
   /// Opens a day picked from outside the calendar, bringing the calendar and
   /// its details back into view.
@@ -252,12 +267,10 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
       focusedDay: _focusedDay,
       selectedDay: _selected,
       showHolidays: true,
-      onDaySelected: (selected, focused) {
-        setState(() {
-          _selected = DateTime(selected.year, selected.month, selected.day);
-          _focusedDay = focused;
-        });
-      },
+      onDaySelected: (selected, focused) => _select(
+        DateTime(selected.year, selected.month, selected.day),
+        focused: focused,
+      ),
       onPageChanged: (focused) => setState(() => _focusedDay = focused),
     );
   }

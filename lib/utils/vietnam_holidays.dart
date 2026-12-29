@@ -79,6 +79,9 @@ enum VietnamHoliday {
 
   bool isDayOff(int year) => dayOffSince != null && year >= dayOffSince!;
 
+  /// Whether confetti suits it: not on a day of mourning or remembrance of war.
+  bool get isFestive => this != warInvalids && this != nationalResistance;
+
   /// Holidays falling on a solar [date], days off first.
   static List<VietnamHoliday> of(DateTime date) {
     final lunar = LunarCalendar.solarToLunar(date.day, date.month, date.year);
