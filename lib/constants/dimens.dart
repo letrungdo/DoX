@@ -361,13 +361,17 @@ class Dimens {
   /// is not needed is a row of programme taken away.
   static const tvChannelOverlayTileAspect = 2.4;
 
-  /// Lunar tab: the week-number column, the holiday marker of a day cell, and
-  /// the zodiac art at its three sizes (selected day, inline, tile).
-  static const lunarWeekColumnWidth = 26.0;
+  /// Lunar tab: the holiday marker of a day cell, and the zodiac art at its three sizes (selected day, inline, tile).
   static const lunarHolidayDotSize = 5.0;
   static const lunarHolidayDotGap = 1.0;
   static const lunarZodiacHeroSize = 76.0;
   static const lunarZodiacInlineSize = 24.0;
+
+  /// The oversized lunar day that opens the day details.
+  static const lunarHeroDaySize = 60.0;
+
+  /// Date leaf in front of an upcoming holiday.
+  static const lunarDateLeafWidth = 60.0;
   static const lunarZodiacTileSize = 32.0;
 
   /// Narrowest a good-hour tile gets before the row holds one fewer.

@@ -59,50 +59,32 @@ class _SummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ZodiacIcon(chi: dayChi, size: Dimens.lunarZodiacHeroSize),
-              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       weekday[0].toUpperCase() + weekday.substring(1),
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.lunarFullDate(
-                        lunar.day,
-                        lunar.month,
-                        lunar.isLeap ? ' (${l10n.lunarLeapMonth})' : '',
-                      ),
-                      style: text.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: scheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.lunarDayOf(LunarCalendar.canChiOfDay(d, m, y)),
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${l10n.lunarYearLine(LunarCalendar.canChiOfYear(lunar.year))}'
-                      ' · ${l10n.lunarWeekNumber(Almanac.isoWeek(date))}',
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
+                    const SizedBox(height: 6),
+                    _buildLunarDate(context),
                   ],
                 ),
               ),
+              const SizedBox(width: 12),
+              ZodiacIcon(chi: dayChi, size: Dimens.lunarZodiacHeroSize),
             ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${l10n.lunarYearLine(LunarCalendar.canChiOfYear(lunar.year))}'
+            ' · ${l10n.lunarWeekNumber(Almanac.isoWeek(date))}',
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -177,6 +159,53 @@ class _SummaryCard extends StatelessWidget {
       ),
     );
   }
+
+  /// The lunar day the way a tear-off calendar prints it: one oversized number,
+  /// red on Sundays and days off, with its month and can chi beside it.
+  Widget _buildLunarDate(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = context.theme.colorScheme;
+    final text = context.theme.textTheme;
+    final isRed =
+        date.weekday == DateTime.sunday ||
+        VietnamHoliday.of(date).any((h) => h.isDayOff(date.year));
+    final leap = lunar.isLeap ? ' (${l10n.lunarLeapMonth})' : '';
+    return Row(
+      children: [
+        // The month beside it is read out with the day, as one date.
+        Text(
+          '${lunar.day}',
+          semanticsLabel: l10n.lunarFullDate(lunar.day, lunar.month, leap),
+          style: TextStyle(
+            fontSize: Dimens.lunarHeroDaySize,
+            height: 1,
+            fontWeight: FontWeight.w700,
+            color: isRed ? scheme.error : scheme.primary,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Text(
+                  l10n.lunarMonthOf(lunar.month, leap),
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                l10n.lunarDayOf(
+                  LunarCalendar.canChiOfDay(date.day, date.month, date.year),
+                ),
+                style: text.titleMedium,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _AdviceCard extends StatelessWidget {
@@ -210,13 +239,15 @@ class _AdviceCard extends StatelessWidget {
           _AdviceRow(
             icon: Icons.check_circle_rounded,
             color: context.colors.success,
+            fill: context.colors.successSoft,
             title: l10n.lunarShouldDo,
             activities: officer.good,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Dimens.rowSpacing),
           _AdviceRow(
             icon: Icons.cancel_rounded,
             color: context.colors.danger,
+            fill: context.colors.dangerSoft,
             title: l10n.lunarShouldAvoid,
             activities: officer.avoid,
           ),
@@ -386,16 +417,15 @@ class LunarTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: context.tintOnSurface(scheme.primary, amount: 0.08),
         borderRadius: BorderRadius.circular(Dimens.radiusControlSmall),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           leading,
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,7 +454,7 @@ class LunarTile extends StatelessWidget {
 }
 
 /// Lays tiles out in equal columns, as many as [columnsFor] makes of the number
-/// that fit.
+/// that fit. A tile left alone on the last row takes the whole of it.
 class LunarTileGrid extends StatelessWidget {
   const LunarTileGrid({
     super.key,
@@ -454,7 +484,12 @@ class LunarTileGrid extends StatelessWidget {
           children: [
             for (var i = 0; i < itemCount; i++)
               // Floored so rounding never pushes the last one down.
-              SizedBox(width: width.floorToDouble(), child: itemBuilder(i)),
+              SizedBox(
+                width: i == itemCount - 1 && itemCount % columns == 1
+                    ? constraints.maxWidth
+                    : width.floorToDouble(),
+                child: itemBuilder(i),
+              ),
           ],
         );
       },
@@ -466,12 +501,14 @@ class _AdviceRow extends StatelessWidget {
   const _AdviceRow({
     required this.icon,
     required this.color,
+    required this.fill,
     required this.title,
     required this.activities,
   });
 
   final IconData icon;
   final Color color;
+  final Color fill;
   final String title;
   final List<AlmanacActivity> activities;
 
@@ -480,32 +517,39 @@ class _AdviceRow extends StatelessWidget {
     final names = activities
         .map((a) => context.l10n.lunarActivityName(a.name))
         .join(', ');
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 22, color: color),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: color,
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(Dimens.radiusControlSmall),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 22, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                names[0].toUpperCase() + names.substring(1),
-                style: const TextStyle(fontSize: 15, height: 1.35),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  names[0].toUpperCase() + names.substring(1),
+                  style: const TextStyle(fontSize: 15, height: 1.35),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -581,13 +625,12 @@ class _HourTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: context.tintOnSurface(scheme.primary, amount: 0.08),
         borderRadius: BorderRadius.circular(Dimens.radiusControlSmall),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           ZodiacIcon(chi: chi, size: Dimens.lunarZodiacInlineSize),
           const SizedBox(width: 6),

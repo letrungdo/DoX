@@ -376,6 +376,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String lunarMonthOf(int month, String leap) {
+    return 'Tháng $month$leap';
+  }
+
+  @override
   String get lunarOfficer => 'Trực';
 
   @override
@@ -575,7 +580,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get lunarFirstHour => 'Giờ đầu (23–1h)';
+  String get lunarFirstHour => 'Giờ';
 
   @override
   String get tideStation => 'Trạm thủy triều';

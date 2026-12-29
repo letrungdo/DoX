@@ -163,8 +163,9 @@ class _LunarTideCardState extends State<LunarTideCard> {
           const SizedBox(height: 12),
           LunarTileGrid(
             itemCount: _day.extremes.length,
-            // Never three: four tides a day would leave one on its own row.
-            columnsFor: (fit) => fit >= 4 ? 4 : 2,
+            // One row when they all fit, pairs otherwise.
+            columnsFor: (fit) =>
+                fit >= 4 ? _day.extremes.length.clamp(1, 4) : 2,
             minTileWidth: Dimens.lunarTideTileMinWidth,
             itemBuilder: (i) => _ExtremeTile(extreme: _day.extremes[i]),
           ),

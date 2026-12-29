@@ -23,7 +23,6 @@ class LunarCalendarGrid extends StatelessWidget {
     required this.lastDay,
     required this.onDaySelected,
     required this.onPageChanged,
-    this.showWeekNumbers = false,
     this.showHolidays = false,
   });
 
@@ -36,16 +35,13 @@ class LunarCalendarGrid extends StatelessWidget {
   final void Function(DateTime selected, DateTime focused) onDaySelected;
   final ValueChanged<DateTime> onPageChanged;
 
-  /// Adds a leading column with the ISO week number of each row.
-  final bool showWeekNumbers;
-
   /// Marks holidays with a dot, and prints the days off in red.
   final bool showHolidays;
 
   /// A cell needs ~40dp for its two numbers; the rest is breathing room. Kept
   /// tight so six rows plus the header still fit a dialog on a short screen.
   static const rowHeight = 52.0;
-  static const daysOfWeekHeight = 24.0;
+  static const daysOfWeekHeight = 28.0;
 
   /// Horizontal gap between cells is wider than the vertical one: the columns
   /// need telling apart, the rows read as rows on their own.
@@ -66,32 +62,19 @@ class LunarCalendarGrid extends StatelessWidget {
       daysOfWeekHeight: daysOfWeekHeight,
       startingDayOfWeek: StartingDayOfWeek.monday,
       headerVisible: false,
-      weekNumbersVisible: showWeekNumbers,
       availableGestures: AvailableGestures.horizontalSwipe,
       selectedDayPredicate: (day) => isSameDay(selectedDay, day),
       onDaySelected: onDaySelected,
       onPageChanged: onPageChanged,
       calendarBuilders: CalendarBuilders(
-        weekNumberBuilder: (context, week) => SizedBox(
-          width: Dimens.lunarWeekColumnWidth,
-          child: Center(
-            child: Text(
-              '$week',
-              style: TextStyle(
-                fontSize: 12,
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-              ),
-            ),
-          ),
-        ),
         dowBuilder: (context, day) {
           final label = _capitalize(DateFormat.E(localeName).format(day));
           return Center(
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
                 color: day.weekday == DateTime.sunday
                     ? scheme.error
                     : scheme.onSurfaceVariant,
@@ -124,9 +107,9 @@ class LunarCalendarGrid extends StatelessWidget {
     final isSunday = date.weekday == DateTime.sunday;
 
     final lunar = LunarCalendar.solarToLunar(date.day, date.month, date.year);
-    // Show the month only every other day to reduce clutter; odd lunar days
-    // (which include mùng 1 & rằm) carry the month, even days show just the day.
-    final showLunarMonth = lunar.day.isOdd;
+    // Only the first of a lunar month names it, as paper almanacs do: repeated
+    // on every other day it drowned out the days themselves.
+    final showLunarMonth = lunar.day == 1;
 
     final holidays = showHolidays
         ? VietnamHoliday.of(date)
@@ -134,7 +117,12 @@ class LunarCalendarGrid extends StatelessWidget {
     final isDayOff = holidays.any((h) => h.isDayOff(date.year));
 
     final baseColor = isSunday || isDayOff ? scheme.error : scheme.onSurface;
-    final solarColor = isOutside ? baseColor.withValues(alpha: 0.3) : baseColor;
+    // Today keeps its own colour once another day is selected.
+    final solarColor = isOutside
+        ? baseColor.withValues(alpha: 0.3)
+        : isToday
+        ? scheme.primary
+        : baseColor;
     // Mùng 1 & rằm stand out in red, like paper almanacs.
     final isSpecialLunar = lunar.day == 1 || lunar.day == 15;
     final lunarColor = isSpecialLunar ? scheme.error : scheme.onSurfaceVariant;
@@ -146,7 +134,7 @@ class LunarCalendarGrid extends StatelessWidget {
         // Selected is the strong fill, today a soft tint of the same colour —
         // the outline it used to carry was the only border on the screen.
         color: isSelected
-            ? scheme.primaryContainer
+            ? scheme.primary
             : isToday
             ? context.tintOnSurface(scheme.primary, amount: 0.14)
             : null,
@@ -167,8 +155,8 @@ class LunarCalendarGrid extends StatelessWidget {
                   height: 1.05,
                   fontWeight: isToday || isSelected
                       ? FontWeight.w700
-                      : FontWeight.w500,
-                  color: isSelected ? scheme.onPrimaryContainer : solarColor,
+                      : FontWeight.w600,
+                  color: isSelected ? scheme.onPrimary : solarColor,
                 ),
               ),
               if (holidays.isNotEmpty)
@@ -180,28 +168,33 @@ class LunarCalendarGrid extends StatelessWidget {
                     width: Dimens.lunarHolidayDotSize,
                     height: Dimens.lunarHolidayDotSize,
                     decoration: BoxDecoration(
-                      color: (isDayOff ? scheme.error : context.colors.info)
-                          .withValues(alpha: isOutside ? 0.4 : 1),
+                      color:
+                          (isSelected
+                                  ? scheme.onPrimary
+                                  : isDayOff
+                                  ? scheme.error
+                                  : context.colors.info)
+                              .withValues(alpha: isOutside ? 0.4 : 1),
                       shape: BoxShape.circle,
                     ),
                   ),
                 ),
             ],
           ),
-          // Shrinks rather than wraps: "29/11" is wider than a cell on a small
-          // phone once the week column has taken its share.
+          const SizedBox(height: 2),
+          // Shrinks rather than wraps: "1/11N" in large text is wider than a
+          // cell on a small phone.
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text.rich(
               TextSpan(
                 children: [
-                  // Lunar day is emphasised; the month reads lighter beside it.
                   TextSpan(
                     text: '${lunar.day}',
                     style: TextStyle(
                       fontWeight: isSpecialLunar
                           ? FontWeight.w700
-                          : FontWeight.w600,
+                          : FontWeight.w400,
                     ),
                   ),
                   if (showLunarMonth)
@@ -209,15 +202,16 @@ class LunarCalendarGrid extends StatelessWidget {
                       // "N" marks a leap month, so the two month sixes of a leap
                       // year are told apart at a glance.
                       text: '/${lunar.month}${lunar.isLeap ? 'N' : ''}',
-                      style: const TextStyle(fontWeight: FontWeight.w400),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                 ],
               ),
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 13,
                 height: 1.05,
-                color: (isSelected ? scheme.onPrimaryContainer : lunarColor)
-                    .withValues(alpha: isOutside ? 0.4 : 1),
+                color: (isSelected ? scheme.onPrimary : lunarColor).withValues(
+                  alpha: isOutside ? 0.4 : 1,
+                ),
               ),
             ),
           ),

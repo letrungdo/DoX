@@ -758,6 +758,12 @@ abstract class AppLocalizations {
   /// **'Day {day}, month {month}{leap}'**
   String lunarFullDate(int day, int month, String leap);
 
+  /// No description provided for @lunarMonthOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month}{leap}'**
+  String lunarMonthOf(int month, String leap);
+
   /// No description provided for @lunarOfficer.
   ///
   /// In en, this message translates to:
@@ -881,7 +887,7 @@ abstract class AppLocalizations {
   /// No description provided for @lunarFirstHour.
   ///
   /// In en, this message translates to:
-  /// **'First hour (23–1h)'**
+  /// **'Hour'**
   String get lunarFirstHour;
 
   /// No description provided for @tideStation.

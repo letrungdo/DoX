@@ -146,11 +146,11 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
     return AppCard(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
         child: Column(
           children: [
             _buildMonthHeader(context),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             _buildTableCalendar(context),
           ],
         ),
@@ -251,7 +251,6 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
       lastDay: _lastDay,
       focusedDay: _focusedDay,
       selectedDay: _selected,
-      showWeekNumbers: true,
       showHolidays: true,
       onDaySelected: (selected, focused) {
         setState(() {
@@ -284,11 +283,17 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
             const SizedBox(height: Dimens.rowSpacing),
             AppCard(
               margin: EdgeInsets.zero,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
               radius: Dimens.radiusControlSmall,
               onTap: () => _showDay(date),
               child: Row(
                 children: [
+                  _buildDateLeaf(
+                    context,
+                    date,
+                    isDayOff: holiday.isDayOff(date.year),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,6 +339,51 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// The day and month of a holiday as a small calendar leaf, red on a day off.
+  Widget _buildDateLeaf(
+    BuildContext context,
+    DateTime date, {
+    required bool isDayOff,
+  }) {
+    final localeName = Localizations.localeOf(context).toString();
+    final color = isDayOff
+        ? context.colors.danger
+        : context.theme.colorScheme.primary;
+    return ExcludeSemantics(
+      child: Container(
+        width: Dimens.lunarDateLeafWidth,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        decoration: BoxDecoration(
+          color: isDayOff
+              ? context.colors.dangerSoft
+              : context.surfaces.primarySoft,
+          borderRadius: BorderRadius.circular(Dimens.radiusSmall),
+        ),
+        child: Column(
+          children: [
+            Text(
+              '${date.day}',
+              style: TextStyle(
+                fontSize: 20,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            // Shrinks rather than wraps: "Tháng 12" in large text.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                DateFormat.MMM(localeName).format(date),
+                style: TextStyle(fontSize: 12, height: 1.2, color: color),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

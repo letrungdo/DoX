@@ -287,23 +287,26 @@ void main() {
     );
   });
 
-  testWidgets('week numbers are opt-in on the grid', (tester) async {
-    Widget grid({required bool extras}) => LunarCalendarGrid(
-      focusedDay: DateTime(2026, 6, 15),
-      selectedDay: DateTime(2026, 6, 15),
-      firstDay: DateTime(2000),
-      lastDay: DateTime(2100),
-      onDaySelected: (_, _) {},
-      onPageChanged: (_) {},
-      showWeekNumbers: extras,
-      showHolidays: extras,
+  testWidgets('only the first of a lunar month carries its month', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      LunarCalendarGrid(
+        focusedDay: DateTime(2026, 12, 15),
+        selectedDay: DateTime(2026, 12, 15),
+        firstDay: DateTime(2000),
+        lastDay: DateTime(2100),
+        onDaySelected: (_, _) {},
+        onPageChanged: (_) {},
+      ),
     );
 
-    // Week 25 is the only thing on the page that can add a second "25".
-    await pump(tester, grid(extras: false));
-    final plain = find.text('25').evaluate().length;
-    await pump(tester, grid(extras: true));
-    expect(find.text('25').evaluate().length, plain + 1);
+    // 9/12/2026 opens the eleventh lunar month.
+    expect(find.text('1/11'), findsOneWidget);
+    expect(find.textContaining('/'), findsOneWidget);
+    // No week column: December 2026 ends in week 53.
+    expect(find.text('53'), findsNothing);
   });
 
   // A `select` message silently renders nothing for a key it does not know.
