@@ -242,6 +242,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String monthOnlyLabel(String month) {
+    return 'Month $month';
+  }
+
+  @override
   String sameMonthLastYear(String value) {
     return 'Same month last year: $value';
   }

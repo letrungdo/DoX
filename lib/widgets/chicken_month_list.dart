@@ -17,6 +17,7 @@ class ChickenMonthList<T> extends StatelessWidget {
     required this.items,
     required this.dateOf,
     required this.useLunar,
+    required this.showYear,
     required this.itemBuilder,
     this.controller,
     this.header = const [],
@@ -27,6 +28,10 @@ class ChickenMonthList<T> extends StatelessWidget {
   /// The stored (solar) date that decides which month an item belongs to.
   final DateTime Function(T item) dateOf;
   final bool useLunar;
+
+  /// Whether the month titles name their year. Off when the list is already
+  /// filtered to one year, where repeating it says nothing.
+  final bool showYear;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final ScrollController? controller;
 
@@ -52,7 +57,7 @@ class ChickenMonthList<T> extends StatelessWidget {
           SliverMainAxisGroup(
             key: ValueKey(month),
             slivers: [
-              PinnedHeaderSliver(child: _MonthTitle(month)),
+              PinnedHeaderSliver(child: _MonthTitle(month, showYear: showYear)),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: Dimens.pagePadding,
@@ -82,14 +87,15 @@ class ChickenMonthList<T> extends StatelessWidget {
 /// Opaque, so the cards scroll underneath the pinned title rather than
 /// through it.
 class _MonthTitle extends StatelessWidget {
-  const _MonthTitle(this.month);
+  const _MonthTitle(this.month, {required this.showYear});
 
   final ChickenYearMonth month;
+  final bool showYear;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = context.theme.colorScheme;
+    final color = context.colors.sectionTitle;
     return ColoredBox(
       color: context.theme.scaffoldBackgroundColor,
       child: Padding(
@@ -98,20 +104,24 @@ class _MonthTitle extends StatelessWidget {
           vertical: 10,
         ),
         child: Row(
+          spacing: 10,
           children: [
-            Text(
-              ChickenDate.formatMonth(l10n, month),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurfaceVariant,
+            Container(
+              width: Dimens.chickenMonthMarkerWidth,
+              height: Dimens.chickenMonthMarkerHeight,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(Dimens.radiusTiny),
               ),
             ),
-            const SizedBox(width: 14),
             Expanded(
-              child: Divider(
-                height: Dimens.hairline,
-                color: scheme.outlineVariant,
+              child: Text(
+                ChickenDate.formatMonth(l10n, month, showYear: showYear),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
               ),
             ),
           ],

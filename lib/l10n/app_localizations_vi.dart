@@ -242,6 +242,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String monthOnlyLabel(String month) {
+    return 'Tháng $month';
+  }
+
+  @override
   String sameMonthLastYear(String value) {
     return 'Cùng kỳ năm trước: $value';
   }

@@ -33,6 +33,10 @@ class Dimens {
   /// Gap between the record cards of the chicken lists.
   static const chickenListSpacing = 14.0;
 
+  /// The accent bar in front of a month title in those lists.
+  static const chickenMonthMarkerWidth = 4.0;
+  static const chickenMonthMarkerHeight = 20.0;
+
   /// Thickness of a divider, the bottom bar's top edge and the TV rail's edge.
   static const hairline = 1.0;
 

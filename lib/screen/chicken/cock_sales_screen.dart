@@ -255,6 +255,7 @@ class _CockSalesScreenState
                           items: sortedSales,
                           dateOf: (sale) => sale.date,
                           useLunar: vm.useLunarCalendar,
+                          showYear: _selectedYear == 0,
                           itemBuilder: (context, sale) {
                             final isMeat = sale.category == SaleCategory.meat;
                             final accent = isMeat

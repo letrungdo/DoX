@@ -212,6 +212,7 @@ class _GlobalExpensesScreenState
                           items: expenses,
                           dateOf: (expense) => expense.date,
                           useLunar: vm.useLunarCalendar,
+                          showYear: _selectedYear == 0,
                           itemBuilder: (context, expense) {
                             return ChickenListTileCard(
                               onTap: vm.isReadOnly

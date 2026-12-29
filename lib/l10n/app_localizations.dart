@@ -530,6 +530,12 @@ abstract class AppLocalizations {
   /// **'{month}/{year}'**
   String monthLabel(String month, String year);
 
+  /// No description provided for @monthOnlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month}'**
+  String monthOnlyLabel(String month);
+
   /// No description provided for @sameMonthLastYear.
   ///
   /// In en, this message translates to:

@@ -233,8 +233,7 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
                     child: _buildFeatureCard(
                       icon: Assets.images.feedCute.svg(width: 32, height: 32),
                       title: l10n.commonExpenses,
-                      accent: context.colors.warning,
-                      accentSoft: context.colors.warningSoft,
+                      color: context.colors.warningCard,
                       onTap: () =>
                           context.router.push(const GlobalExpensesRoute()),
                     ),
@@ -247,8 +246,7 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
                         height: 32,
                       ),
                       title: l10n.sellGrownChicken,
-                      accent: context.colors.danger,
-                      accentSoft: context.colors.dangerSoft,
+                      color: context.colors.dangerCard,
                       onTap: () => context.router.push(const CockSalesRoute()),
                     ),
                   ),
@@ -334,6 +332,7 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
                           dateOf: (batch) =>
                               batch.actualHatchDate ?? batch.expectedHatchDate,
                           useLunar: vm.useLunarCalendar,
+                          showYear: _selectedYear == 0,
                           itemBuilder: (context, batch) =>
                               _buildBatchCard(batch),
                         ),
@@ -414,14 +413,14 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
   Widget _buildFeatureCard({
     required Widget icon,
     required String title,
-    required Color accent,
-    required Color accentSoft,
+    required Color color,
     required VoidCallback onTap,
   }) {
     // The tap belongs to the card, not to an inner InkWell: that way the whole
     // panel flattens while held and the ripple is clipped to its rounded shape.
     return AppCard(
       margin: EdgeInsets.zero,
+      color: color,
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
       child: Row(
@@ -431,7 +430,7 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
             height: 42,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: accentSoft,
+              color: context.theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(Dimens.radiusControlSmall),
             ),
             child: icon,
@@ -477,9 +476,9 @@ class _ChickenScreenState extends ScreenState<ChickenScreen, ChickenViewModel>
     // in one of the two.
     final colors = context.colors;
     final Color? cardColor = isSoldOut
-        ? colors.dangerSoft
+        ? colors.dangerCard
         : isPartiallySold
-        ? colors.successSoft
+        ? colors.successCard
         : null;
 
     final (statusText, statusColor) = !isHatched

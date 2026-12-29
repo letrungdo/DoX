@@ -69,8 +69,8 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
     _focusedDay = day;
   });
 
-  /// Opens a day picked from below the calendar, bringing its details back
-  /// into view.
+  /// Opens a day picked from outside the calendar, bringing the calendar and
+  /// its details back into view.
   void _showDay(DateTime day) {
     _select(day);
     _scrollController.animateTo(
@@ -96,12 +96,25 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
       appBar: DoAppBar(
         title: l10n.lunarCalendar,
         actions: [
-          AppIconButton(
-            size: Dimens.appBarActionSize,
-            iconSize: 18,
-            icon: Icons.today_rounded,
-            tooltip: l10n.lunarToday,
-            onPressed: _goToToday,
+          // Labelled, because the icon alone does not say that it jumps
+          // back to today.
+          AppButton(
+            accent: context.surfaces.primarySoft,
+            foreground: context.theme.colorScheme.primary,
+            radius: Dimens.radiusControlSmall,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            onPressed: () => _showDay(DateUtils.dateOnly(DateTime.now())),
+            child: SizedBox(
+              height: Dimens.appBarActionSize,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  const Icon(Icons.today_rounded, size: 18),
+                  Text(l10n.lunarToday),
+                ],
+              ),
+            ),
           ),
         ],
       ),

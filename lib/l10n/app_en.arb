@@ -102,6 +102,12 @@
       "year": {"type": "String"}
     }
   },
+  "monthOnlyLabel": "Month {month}",
+  "@monthOnlyLabel": {
+    "placeholders": {
+      "month": {"type": "String"}
+    }
+  },
   "sameMonthLastYear": "Same month last year: {value}",
   "@sameMonthLastYear": {
     "placeholders": {

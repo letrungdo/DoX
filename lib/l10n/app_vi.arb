@@ -95,6 +95,12 @@
       "year": {"type": "String"}
     }
   },
+  "monthOnlyLabel": "Tháng {month}",
+  "@monthOnlyLabel": {
+    "placeholders": {
+      "month": {"type": "String"}
+    }
+  },
   "sameMonthLastYear": "Cùng kỳ năm trước: {value}",
   "@sameMonthLastYear": {
     "placeholders": {

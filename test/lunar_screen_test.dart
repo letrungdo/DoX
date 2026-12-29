@@ -10,6 +10,7 @@ import 'package:do_x/utils/vietnam_holidays.dart';
 import 'package:do_x/widgets/lunar_calendar_grid.dart';
 import 'package:do_x/widgets/lunar_day_details.dart';
 import 'package:do_x/widgets/lunar_tide_card.dart';
+import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/zodiac_icon.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -180,6 +181,28 @@ void main() {
     await next();
     expect(find.text('Năm Đinh Mùi'), findsOneWidget);
     expect(find.text('Năm Bính Ngọ'), findsNothing);
+  });
+
+  testWidgets('the labelled today button returns to the current month', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const SizedBox(height: 1400, child: LunarScreen()),
+      size: const Size(600, 1400),
+    );
+    DateTime focused() => tester
+        .widget<LunarCalendarGrid>(find.byType(LunarCalendarGrid))
+        .focusedDay;
+    final today = DateUtils.dateOnly(DateTime.now());
+
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pumpAndSettle();
+    expect(focused().month, isNot(today.month));
+
+    await tester.tap(find.widgetWithText(AppButton, 'Hôm nay'));
+    await tester.pumpAndSettle();
+    expect(DateUtils.isSameDay(focused(), today), isTrue);
   });
 
   group('tide station', () {

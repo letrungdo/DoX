@@ -10,6 +10,7 @@ void main() {
     WidgetTester tester,
     List<DateTime> dates, {
     bool useLunar = false,
+    bool showYear = true,
     ScrollController? controller,
   }) => tester.pumpWidget(
     MaterialApp(
@@ -22,6 +23,7 @@ void main() {
           items: dates,
           dateOf: (date) => date,
           useLunar: useLunar,
+          showYear: showYear,
           controller: controller,
           itemBuilder: (context, date) =>
               SizedBox(height: 100, child: Text('$date')),
@@ -52,6 +54,18 @@ void main() {
     await tester.pump();
     expect(june.hitTestable(), findsNothing);
     expect(tester.getTopLeft(may).dy, pinnedTop);
+  });
+
+  testWidgets('leaves the year out of a single-year list', (tester) async {
+    await pumpList(
+      tester,
+      [DateTime(2025, 8, 1), DateTime(2025, 7, 10)],
+      useLunar: true,
+      showYear: false,
+    );
+
+    expect(find.text('Tháng 6 (nhuận)'), findsOneWidget);
+    expect(find.text('Tháng 6'), findsOneWidget);
   });
 
   testWidgets('merges a month whose items are not contiguous', (tester) async {

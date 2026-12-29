@@ -16,6 +16,10 @@ class ColorTheme extends ThemeExtension<ColorTheme> {
     required this.infoSoft,
     required this.meat,
     required this.meatSoft,
+    required this.sectionTitle,
+    required this.successCard,
+    required this.warningCard,
+    required this.dangerCard,
   });
 
   final Color buttonBg;
@@ -48,6 +52,16 @@ class ColorTheme extends ThemeExtension<ColorTheme> {
   final Color infoSoft;
   final Color meatSoft;
 
+  /// Titles that split a long list into groups. A warm hue, so they stand out
+  /// from the teal that figures and controls already use.
+  final Color sectionTitle;
+
+  /// Livelier fills than the `Soft` ones, for a whole card that carries its
+  /// state by colour. Body text and the accents still pass AA on them.
+  final Color successCard;
+  final Color warningCard;
+  final Color dangerCard;
+
   static final light = ColorTheme(
     buttonBg: const Color(0xFFE6ECEA), //
     disabled: const Color(0xFFA7B5B0),
@@ -63,6 +77,10 @@ class ColorTheme extends ThemeExtension<ColorTheme> {
     infoSoft: const Color(0xFFD4E6EE),
     meat: const Color(0xFF5620AE),
     meatSoft: const Color(0xFFE4DAFB),
+    sectionTitle: const Color(0xFFC2410C),
+    successCard: const Color(0xFFBDF3CF),
+    warningCard: const Color(0xFFFFE3A3),
+    dangerCard: const Color(0xFFFFD0CB),
   );
 
   static final dark = ColorTheme(
@@ -80,6 +98,10 @@ class ColorTheme extends ThemeExtension<ColorTheme> {
     infoSoft: const Color(0xFF17303A),
     meat: const Color(0xFFC4B5FD),
     meatSoft: const Color(0xFF2A2340),
+    sectionTitle: const Color(0xFFFFB454),
+    successCard: const Color(0xFF12492F),
+    warningCard: const Color(0xFF4F3608),
+    dangerCard: const Color(0xFF5A2422),
   );
 
   @override
@@ -98,6 +120,10 @@ class ColorTheme extends ThemeExtension<ColorTheme> {
     Color? infoSoft,
     Color? meat,
     Color? meatSoft,
+    Color? sectionTitle,
+    Color? successCard,
+    Color? warningCard,
+    Color? dangerCard,
   }) {
     return ColorTheme(
       buttonBg: buttonBg ?? this.buttonBg, //
@@ -114,6 +140,10 @@ class ColorTheme extends ThemeExtension<ColorTheme> {
       infoSoft: infoSoft ?? this.infoSoft,
       meat: meat ?? this.meat,
       meatSoft: meatSoft ?? this.meatSoft,
+      sectionTitle: sectionTitle ?? this.sectionTitle,
+      successCard: successCard ?? this.successCard,
+      warningCard: warningCard ?? this.warningCard,
+      dangerCard: dangerCard ?? this.dangerCard,
     );
   }
 
@@ -137,6 +167,10 @@ class ColorTheme extends ThemeExtension<ColorTheme> {
       infoSoft: Color.lerp(infoSoft, other.infoSoft, t)!,
       meat: Color.lerp(meat, other.meat, t)!,
       meatSoft: Color.lerp(meatSoft, other.meatSoft, t)!,
+      sectionTitle: Color.lerp(sectionTitle, other.sectionTitle, t)!,
+      successCard: Color.lerp(successCard, other.successCard, t)!,
+      warningCard: Color.lerp(warningCard, other.warningCard, t)!,
+      dangerCard: Color.lerp(dangerCard, other.dangerCard, t)!,
     );
   }
 }

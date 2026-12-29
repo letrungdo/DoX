@@ -45,12 +45,19 @@ class ChickenDate {
     return (a.isLeap ? 1 : 0).compareTo(b.isLeap ? 1 : 0);
   }
 
-  /// e.g. "Tháng 6/2025", or "Tháng 6 (nhuận)/2025" for a leap month.
-  static String formatMonth(AppLocalizations l10n, ChickenYearMonth value) =>
-      l10n.monthLabel(
-        '${value.month}${value.isLeap ? ' (${l10n.lunarLeapMonth})' : ''}',
-        '${value.year}',
-      );
+  /// e.g. "Tháng 6/2025", or "Tháng 6 (nhuận)/2025" for a leap month. Without
+  /// [showYear] it is just "Tháng 6", for a list that covers a single year.
+  static String formatMonth(
+    AppLocalizations l10n,
+    ChickenYearMonth value, {
+    bool showYear = true,
+  }) {
+    final month =
+        '${value.month}${value.isLeap ? ' (${l10n.lunarLeapMonth})' : ''}';
+    return showYear
+        ? l10n.monthLabel(month, '${value.year}')
+        : l10n.monthOnlyLabel(month);
+  }
 
   /// Formats an age in [days] for display. Below a month it is shown in days;
   /// from one month up it is shown as months (using 30-day months) plus the
