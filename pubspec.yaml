@@ -89,7 +89,7 @@ dependencies:
   device_info_plus: ^13.3.0
   table_calendar: ^3.3.0
   flutter_compass: ^0.8.1
-  flutter_orientation_manager: ^1.0.2
+  flutter_orientation_manager: ^1.1.0
   share_plus: ^13.3.1
   wakelock_plus: ^1.8.0
   flutter_inappwebview: ^6.2.0-beta.3
@@ -133,10 +133,6 @@ flutter_gen:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # Disable Swift Package Manager to avoid Crashlytics script path issues and plugin incompatibilities
-  # See: https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers#turn-off-swiftpm-for-a-single-project
-  config:
-    enable-swift-package-manager: false
   generate: true
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

@@ -3,9 +3,22 @@
   "tasks": [
     {
       "label": "restore-env-configs",
+      "dependsOn": "patch-plugins",
       "type": "shell",
       "command": "bash",
       "args": ["scripts/restore-env-configs.sh", "dev"],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "close": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "patch-plugins",
+      "type": "shell",
+      "command": "bash",
+      "args": ["scripts/patch-plugins.sh"],
       "presentation": {
         "reveal": "silent",
         "panel": "shared",

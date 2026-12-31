@@ -45,7 +45,7 @@ is deployed through Netlify.
 - [FVM](https://fvm.app/documentation/getting-started/installation)
 - JDK 21 (AGP 9 / Gradle 9.6) for Android builds
 - Xcode 26.6 for iOS and macOS builds
-- CocoaPods for iOS and macOS
+- CocoaPods for macOS
 - `make` (optional; the underlying commands can also be run directly)
 - Supabase CLI only when changing or deploying the backend
 - FlutterFire CLI only when regenerating Firebase configuration
@@ -161,34 +161,37 @@ make build-ipa
 make build-macos
 ```
 
-Before building for iOS, apply the repository-maintained patches for
-`easy_video_editor`:
+Before building for Android or iOS, patch the plugins that need a fix upstream
+has not released:
 
 ```bash
-fvm flutter pub get
-bash scripts/patch-easy-video-editor.sh
+make patch-plugins
 ```
 
-The script is idempotent and already runs from `ios/Podfile` and CI, so this is
-only needed when building without a `pod install`. It carries three fixes, none
-of which have an upstream release to move to - 0.1.6 is the latest published
-version:
+The script behind it, `scripts/patch-plugins.sh`, edits the
+pub-cache copies and is idempotent. `make build-apk`, `make build-ipa`, the VS
+Code debug and release launch configurations and CI all run it. When a plugin is
+upgraded and its patch no longer applies, the script fails and names the patch:
+drop it if upstream has the fix, or remake it.
 
-| Fix | Why |
+| Patch | Why |
 | --- | --- |
-| iOS crop | Wrong crop rect on portrait video. |
-| Swift imports | Missing `import Dispatch`. |
-| `workItem` | Swift 6.2 (Xcode 27) rejects a local `lazy var` whose initializer refers to itself, failing every command handler with "Use of local variable 'workItem' before its declaration". |
+| `easy_video_editor_ios_crop` | Wrong crop rect on portrait video. |
+| `flutter_compass_ios_spm` | No Swift package upstream. |
+| `media_kit_video_ios_spm` | No Swift package in a release yet. The app uses Media Kit on Windows only, so this is the stub. |
+| `video_thumbnail_android_agp9` | Upstream pins AGP 4.1.0. |
+| `video_thumbnail_ios_spm` | No Swift package upstream. |
 
-Before building for Android, apply the AGP 9 fix for `video_thumbnail`
-(upstream pins AGP 4.1.0 and has no newer release):
+iOS resolves every plugin through Swift Package Manager and has no Podfile.
+Running `flutter pub get` before the patches are in the pub cache brings it
+back, along with `Pods` includes in `ios/Flutter/*.xcconfig`: delete the Podfile,
+restore the two xcconfig files and run `make patch-plugins`. macOS still builds
+`media_kit_video` through CocoaPods.
 
-```bash
-fvm flutter pub get
-bash scripts/patch-video-thumbnail.sh
-```
-
-The script is idempotent and already runs from CI.
+Build an IPA for the App Store with `make build-ipa`, or set
+`BYPASS_PERMISSION_LOCATION_ALWAYS=1` yourself: `geolocator_apple` reads it from
+the environment to leave out the "always" location request, which the app does
+not use and does not declare in `Info.plist`.
 
 ### Windows installer
 
@@ -309,7 +312,7 @@ supabase/
 ├── migrations/    # Postgres schema history
 └── functions/     # Supabase Edge Functions
 
-scripts/           # Env restore, CI web build, iOS patches, and helper tools
+scripts/           # Env restore, CI web build, plugin patches, and helper tools
 test/              # Unit and widget tests
 tool/              # Import-data verification and conversion scripts
 import_data/        # Historical chicken data and import documentation

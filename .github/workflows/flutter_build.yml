@@ -75,12 +75,12 @@ jobs:
       - name: Setup FlutterFire
         run: dart pub global activate flutterfire_cli
 
-      # video_thumbnail's Android build script is incompatible with AGP 9; patch
-      # the pub-cache copy before Gradle runs. See scripts/patch-video-thumbnail.sh.
+      # Some plugins need fixes that upstream has not released; patch their
+      # pub-cache copies before Gradle runs. See scripts/patch-plugins.sh.
       - name: Prepare Android dependencies
         run: |
-          flutter pub get
-          bash scripts/patch-video-thumbnail.sh
+          dart pub get
+          bash scripts/patch-plugins.sh
 
       # Build Android APK. One APK per ABI rather than a fat one: the arm64
       # build is what every phone and tablet installs, and armeabi-v7a is there
@@ -157,15 +157,21 @@ jobs:
       - name: Setup FlutterFire
         run: dart pub global activate flutterfire_cli
 
+      # `dart pub get`, not `flutter pub get`: on unpatched plugins the latter
+      # brings ios/Podfile back. See scripts/patch-plugins.sh.
       - name: Prepare iOS dependencies
         run: |
-          flutter pub get
-          bash scripts/patch-easy-video-editor.sh
+          dart pub get
+          bash scripts/patch-plugins.sh
 
       # Build an unsigned iOS app and package it as an IPA.
       # This artifact must be signed later before it can be installed on a device
       # or distributed through the App Store.
       - name: Build unsigned IPA
+        env:
+          # Compiles the "always" location request out of geolocator_apple, whose
+          # Package.swift reads this while Xcode resolves the packages.
+          BYPASS_PERMISSION_LOCATION_ALWAYS: "1"
         run: |
           flutter build ios --release --no-codesign \
             --dart-define-from-file envs/${{ env.BUILD_ENV }}/dart-define.env \

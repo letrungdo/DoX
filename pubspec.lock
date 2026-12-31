@@ -903,10 +903,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_orientation_manager
-      sha256: beed2fffe6afe0584dc6105a4eeaee3e7e6113c25431a9f87837b4afc0352fa5
+      sha256: f66cfcd1d8dca1453664c9ca3fd00c3ff1fc9fb338408adfdb69ebff421e3633
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.2"
+    version: "1.1.0"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:

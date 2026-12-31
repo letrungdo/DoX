@@ -21,14 +21,22 @@ format:
 env:
 	./scripts/restore-env-configs.sh dev
 
-build-apk:
+# `dart pub get`, not `flutter pub get`: on unpatched plugins the latter brings
+# ios/Podfile back.
+patch-plugins:
+	fvm dart pub get
+	./scripts/patch-plugins.sh
+
+build-apk: patch-plugins
 	fvm flutter build apk --release \
 		--target-platform android-arm64 \
 		--dart-define-from-file envs/dev/dart-define.env \
 		--obfuscate --split-debug-info=build/obfuscate
 
-build-ipa:
-	fvm flutter build ipa --release \
+# BYPASS_PERMISSION_LOCATION_ALWAYS compiles the "always" location request out of
+# geolocator_apple, so App Store Connect does not ask for its usage description.
+build-ipa: patch-plugins
+	BYPASS_PERMISSION_LOCATION_ALWAYS=1 fvm flutter build ipa --release \
 		--dart-define-from-file envs/dev/dart-define.env \
 		--obfuscate --split-debug-info=build/obfuscate \
 		--export-options-plist=ios/options/ExportOptionsDevStore.plist
