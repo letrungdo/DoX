@@ -21,7 +21,9 @@ permissions:
   actions: read
 
 env:
-  XCODE_VERSION: "26.6"
+  # The newest 27.x on the runner image. GitHub replaces minor versions there, so
+  # pinning one breaks the build the day it goes.
+  XCODE_VERSION: "27"
   BUILD_ENV: ${{ github.event.inputs.environment || 'dev' }}
 
 jobs:
@@ -125,7 +127,7 @@ jobs:
           overwrite: true
 
   build-ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - name: Checkout
@@ -158,7 +160,7 @@ jobs:
         run: dart pub global activate flutterfire_cli
 
       # `dart pub get`, not `flutter pub get`: on unpatched plugins the latter
-      # brings ios/Podfile back. See scripts/patch-plugins.sh.
+      # brings the Podfile back. See scripts/patch-plugins.sh.
       - name: Prepare iOS dependencies
         run: |
           dart pub get
@@ -195,7 +197,7 @@ jobs:
           overwrite: true
 
   build-macos:
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: ${{ github.event.inputs.environment || 'dev' }}
     steps:
       - name: Checkout
@@ -223,6 +225,11 @@ jobs:
         with:
           channel: "stable"
           flutter-version-file: pubspec.yaml
+
+      - name: Prepare macOS dependencies
+        run: |
+          dart pub get
+          bash scripts/patch-plugins.sh
 
       - name: Build macOS app
         run: |

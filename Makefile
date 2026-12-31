@@ -22,7 +22,7 @@ env:
 	./scripts/restore-env-configs.sh dev
 
 # `dart pub get`, not `flutter pub get`: on unpatched plugins the latter brings
-# ios/Podfile back.
+# the Podfiles back.
 patch-plugins:
 	fvm dart pub get
 	./scripts/patch-plugins.sh
@@ -41,7 +41,7 @@ build-ipa: patch-plugins
 		--obfuscate --split-debug-info=build/obfuscate \
 		--export-options-plist=ios/options/ExportOptionsDevStore.plist
 
-build-macos:
+build-macos: patch-plugins
 	fvm flutter build macos \
 		--dart-define-from-file envs/dev/dart-define.env \
 		--obfuscate --split-debug-info=build/obfuscate \

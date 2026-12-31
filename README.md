@@ -44,8 +44,7 @@ is deployed through Netlify.
 
 - [FVM](https://fvm.app/documentation/getting-started/installation)
 - JDK 21 (AGP 9 / Gradle 9.6) for Android builds
-- Xcode 26.6 for iOS and macOS builds
-- CocoaPods for macOS
+- Xcode 27.3 for iOS and macOS builds. The app needs iOS 18.6 or macOS 12.0
 - `make` (optional; the underlying commands can also be run directly)
 - Supabase CLI only when changing or deploying the backend
 - FlutterFire CLI only when regenerating Firebase configuration
@@ -161,7 +160,7 @@ make build-ipa
 make build-macos
 ```
 
-Before building for Android or iOS, patch the plugins that need a fix upstream
+Before building for Android, iOS or macOS, patch the plugins that need a fix upstream
 has not released:
 
 ```bash
@@ -169,24 +168,24 @@ make patch-plugins
 ```
 
 The script behind it, `scripts/patch-plugins.sh`, edits the
-pub-cache copies and is idempotent. `make build-apk`, `make build-ipa`, the VS
-Code debug and release launch configurations and CI all run it. When a plugin is
-upgraded and its patch no longer applies, the script fails and names the patch:
-drop it if upstream has the fix, or remake it.
+pub-cache copies and is idempotent. `make build-apk`, `make build-ipa`,
+`make build-macos`, the VS Code debug and release launch configurations and CI
+all run it. When a plugin is upgraded and its patch no longer applies, the script
+fails and names the patch: drop it if upstream has the fix, or remake it.
 
 | Patch | Why |
 | --- | --- |
 | `easy_video_editor_ios_crop` | Wrong crop rect on portrait video. |
 | `flutter_compass_ios_spm` | No Swift package upstream. |
-| `media_kit_video_ios_spm` | No Swift package in a release yet. The app uses Media Kit on Windows only, so this is the stub. |
+| `media_kit_video_spm` | No Swift package in a release yet. The app uses Media Kit on Windows only, so this is the stub. |
 | `video_thumbnail_android_agp9` | Upstream pins AGP 4.1.0. |
 | `video_thumbnail_ios_spm` | No Swift package upstream. |
 
-iOS resolves every plugin through Swift Package Manager and has no Podfile.
-Running `flutter pub get` before the patches are in the pub cache brings it
-back, along with `Pods` includes in `ios/Flutter/*.xcconfig`: delete the Podfile,
-restore the two xcconfig files and run `make patch-plugins`. macOS still builds
-`media_kit_video` through CocoaPods.
+iOS and macOS resolve every plugin through Swift Package Manager and have no
+Podfile. Running `flutter pub get` before the patches are in the pub cache brings
+the Podfiles back, along with `Pods` includes in `ios/Flutter/*.xcconfig` and
+`macos/Flutter/*.xcconfig`: delete the Podfiles, restore the xcconfig files and
+run `make patch-plugins`.
 
 Build an IPA for the App Store with `make build-ipa`, or set
 `BYPASS_PERMISSION_LOCATION_ALWAYS=1` yourself: `geolocator_apple` reads it from

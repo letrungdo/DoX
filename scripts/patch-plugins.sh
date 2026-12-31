@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Apply the patches in patches/ to the pub-cache copies of the plugins this
-# project resolves. Run after `dart pub get` and before building for Android or
-# iOS. Idempotent.
+# project resolves. Run after `dart pub get` and before building for Android, iOS
+# or macOS. Idempotent.
 #
-# `dart pub get`, not `flutter pub get`: until the *_ios_spm patches are in, the
-# latter finds plugins that have no Swift package and brings ios/Podfile back.
+# `dart pub get`, not `flutter pub get`: until the *_spm patches are in, the
+# latter finds plugins that have no Swift package and brings the Podfiles back.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +14,7 @@ PACKAGE_CONFIG="$ROOT/.dart_tool/package_config.json"
 PATCHES="
 easy_video_editor 0.1.7 easy_video_editor_ios_crop.patch
 flutter_compass 0.8.1 flutter_compass_ios_spm.patch
-media_kit_video 2.0.1 media_kit_video_ios_spm.patch
+media_kit_video 2.0.1 media_kit_video_spm.patch
 video_thumbnail 0.5.6 video_thumbnail_android_agp9.patch
 video_thumbnail 0.5.6 video_thumbnail_ios_spm.patch
 "
