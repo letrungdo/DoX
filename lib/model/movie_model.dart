@@ -27,6 +27,13 @@ class Movie {
     this.description,
   });
 
+  /// The original title, when it says something [title] does not.
+  String? get alternateTitle {
+    final original = originalTitle;
+    if (original == null || original.isEmpty || original == title) return null;
+    return original;
+  }
+
   factory Movie.fromJson(Map<String, dynamic> json) {
     return Movie(
       id: json['id'] as String? ?? '',

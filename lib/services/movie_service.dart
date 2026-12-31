@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:do_x/model/movie_model.dart';
 import 'package:do_x/services/storage_service.dart';
@@ -32,8 +33,7 @@ class MovieService {
   /// Sent by every request the service makes, including the redirect probe:
   /// some servers answer differently when they do not recognise the client.
   static const _defaultHeaders = {
-    'User-Agent':
-        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     'Accept-Language': 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
   };
 
@@ -74,6 +74,15 @@ class MovieService {
     if (!url.contains('://')) url = 'https://$url';
     if (url.endsWith('/')) url = url.substring(0, url.length - 1);
     return url;
+  }
+
+  /// Whether [rawUrl] is a web address once [normalizeServerUrl] has filled in
+  /// what the user may leave out.
+  bool isValidServerUrl(String rawUrl) {
+    final uri = Uri.tryParse(normalizeServerUrl(rawUrl));
+    return uri != null &&
+        uri.host.isNotEmpty &&
+        (uri.scheme == 'http' || uri.scheme == 'https');
   }
 
   /// How many `Location` hops a server may send us on before we give up.
@@ -738,9 +747,8 @@ class MovieService {
       final data = response.data;
       if (data is Map && data.containsKey('player')) {
         final playerHtml = data['player'].toString();
-        final match = RegExp(
-          r'window\.atob\("([^"]+)"\)',
-        ).firstMatch(playerHtml);
+        final match = RegExp(r'window\.atob\("([^"]+)"\)')
+            .firstMatch(playerHtml);
         if (match != null) {
           final b64 = match.group(1);
           if (b64 != null) {
@@ -1165,9 +1173,9 @@ _MovieDetailPage _parseMovieDetailHtml(_MovieDetailInput input) {
     likes: document.querySelector('.icon-like')?.text.trim(),
     hasVietsub: _isVietsub([title, description, ...tags].join(' ')),
     relatedMovies: relatedMovies,
-    inlineStream: RegExp(
-      r'window\.atob\("([^"]+)"\)',
-    ).firstMatch(htmlStr)?.group(1),
+    inlineStream: RegExp(r'window\.atob\("([^"]+)"\)')
+        .firstMatch(htmlStr)
+        ?.group(1),
     thumbnailTrack: RegExp(
       r'''["']([^"']+\.vtt)["']''',
       caseSensitive: false,

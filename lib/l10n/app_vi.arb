@@ -1019,6 +1019,19 @@
   "searchMoviesPlaceholder": "Tìm tên phim, diễn viên…",
   "noMoviesFound": "Không tìm thấy phim nào",
   "loadMoviesFailed": "Không thể tải thư viện phim.",
+  "loadMoreMoviesFailed": "Không tải thêm được phim.",
+  "changeMovieServer": "Đổi server",
+  "deleteMovieServer": "Xóa server",
+  "confirmDeleteMovieServer": "Xóa '{name}' khỏi danh sách server?",
+  "@confirmDeleteMovieServer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clearFilters": "Bỏ lọc",
+  "clearSearch": "Xóa nội dung tìm",
   "invalidMovieServerUrl": "Movie Server URL không hợp lệ.",
   "movieServerUrlUpdated": "Đã cập nhật Movie Server URL.",
   "updateMovieServerFailed": "Không thể cập nhật movie server.",
@@ -1404,6 +1417,7 @@
   "tvNoChannels": "Hiện chưa có kênh nào.",
   "tvNoResults": "Không có kênh nào khớp với tìm kiếm này.",
   "tvLoadFailed": "Không tải được danh sách kênh. Kiểm tra kết nối rồi thử lại.",
+  "tvSearchAllGroups": "Tìm ở mọi chuyên mục",
   "tvPlaybackFailed": "Không phát được kênh này. Có thể kênh đang ngừng phát hoặc chỉ xem được ở vùng khác.",
   "tvGeoBlocked": "Chỉ xem được trong nước phát sóng",
   "tvCountry": "Quốc gia",

@@ -1,11 +1,10 @@
-import 'dart:async';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/model/tv_channel.dart';
 import 'package:do_x/utils/device_type.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
+import 'package:do_x/widgets/tv_focus_ride.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One channel in the grid: its logo over its name.
@@ -49,13 +48,7 @@ class TvChannelCard extends StatelessWidget {
     // text would otherwise grow past the room kept for it.
     final lineHeight =
         MediaQuery.textScalerOf(context).scale(fontSize) * _nameLineHeight;
-    return Focus(
-      // Not a stop of its own on the way round the grid — the card's own node
-      // is that. This one only listens, so the tile can ride the grid when the
-      // remote reaches it.
-      canRequestFocus: false,
-      skipTraversal: true,
-      onFocusChange: (hasFocus) => _rideIntoView(context, hasFocus),
+    return TvFocusRide(
       child: AppCard(
         margin: EdgeInsets.zero,
         padding: EdgeInsets.zero,
@@ -126,24 +119,6 @@ class TvChannelCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  /// Parks a tile the remote has just reached half way up its viewport.
-  ///
-  /// Nothing else scrolls the grid for the focus, so a tile reached with an
-  /// arrow is otherwise left flush against an edge: its lift and its focus
-  /// ring cut off on the clip boundary, and no sight of the row after it to
-  /// say the grid carries on. Television only — a phone moves its own grid
-  /// with a thumb, and a tap must not make the list jump under it.
-  void _rideIntoView(BuildContext context, bool hasFocus) {
-    if (!hasFocus || !deviceType.isTv) return;
-    unawaited(
-      Scrollable.ensureVisible(
-        context,
-        alignment: Dimens.tvFocusScrollAlignment,
-        duration: Dimens.tvFocusScrollDuration,
       ),
     );
   }

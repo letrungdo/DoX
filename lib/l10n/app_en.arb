@@ -1057,6 +1057,19 @@
   "searchMoviesPlaceholder": "Search movies, actors…",
   "noMoviesFound": "No movies found",
   "loadMoviesFailed": "Could not load movie library.",
+  "loadMoreMoviesFailed": "Could not load more movies.",
+  "changeMovieServer": "Change server",
+  "deleteMovieServer": "Delete server",
+  "confirmDeleteMovieServer": "Remove '{name}' from the server list?",
+  "@confirmDeleteMovieServer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clearFilters": "Clear filters",
+  "clearSearch": "Clear search",
   "invalidMovieServerUrl": "Invalid Movie Server URL.",
   "movieServerUrlUpdated": "Movie Server URL updated.",
   "updateMovieServerFailed": "Could not update movie server.",
@@ -1463,6 +1476,7 @@
   "tvNoChannels": "No channels available right now.",
   "tvNoResults": "No channel matches this search.",
   "tvLoadFailed": "Could not load the channel list. Check your connection and try again.",
+  "tvSearchAllGroups": "Search every category",
   "tvPlaybackFailed": "This channel could not be played. It may be off air or restricted to another region.",
   "tvGeoBlocked": "Only available inside its own country",
   "tvCountry": "Country",

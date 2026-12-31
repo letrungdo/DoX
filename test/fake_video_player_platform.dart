@@ -15,6 +15,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
     this.stalls = false,
     this.refusedWithHeaders = const {},
     this.held = const {},
+    this.duration = Duration.zero,
   });
 
   /// The streams that come up. Anything else fails the way a dead link does.
@@ -32,6 +33,11 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   /// Streams that take until their gate is opened to come up — a picture
   /// still loading while the rest of the page moves on.
   final Map<String, Completer<void>> held;
+
+  /// How long every stream says it is. Zero is a live one, which has no
+  /// position either; any other one plays on for as long as it is watched.
+  final Duration duration;
+  Duration _position = Duration.zero;
 
   /// Whether each stream's player was made to mix with others, which on
   /// Android is what keeps it off the audio focus.
@@ -72,8 +78,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
       events.add(
         VideoEvent(
           eventType: VideoEventType.initialized,
-          // Zero, the way a live stream with no end reports itself.
-          duration: Duration.zero,
+          duration: duration,
           size: const Size(1920, 1080),
         ),
       );
@@ -114,7 +119,13 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   Future<void> seekTo(int playerId, Duration position) async {}
 
   @override
-  Future<Duration> getPosition(int playerId) async => Duration.zero;
+  Future<Duration> getPosition(int playerId) async {
+    if (duration == Duration.zero) return Duration.zero;
+    if (sounding.contains(playerId)) {
+      _position += const Duration(milliseconds: 100);
+    }
+    return _position;
+  }
 
   @override
   Widget buildViewWithOptions(VideoViewOptions options) =>

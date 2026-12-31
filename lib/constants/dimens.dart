@@ -246,6 +246,18 @@ class Dimens {
   static const tvChannelTileAspect = 1.4;
   static const tvChannelTileSpacing = 12.0;
 
+  /// The film grid, on the movie page and on its search page. One set of
+  /// numbers so a film is the same card in both places.
+  static const moviePosterTileMaxWidth = 220.0;
+  static const moviePosterTileAspect = 1.0;
+  static const moviePosterTileSpacing = 12.0;
+
+  /// The icon over a message that stands in for a page's content.
+  static const emptyStateIconSize = 48.0;
+
+  /// The gap between the last row of a grid and the bottom of the page.
+  static const gridBottomPadding = 24.0;
+
   /// One track in the music list: a row, not a tile.
   ///
   /// Sized rather than given an aspect ratio, because the row's artwork is a

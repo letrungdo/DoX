@@ -35,6 +35,7 @@ class MoviePosterCard extends StatelessWidget {
     this.showOverlays = true,
     this.titleMaxLines = 1,
     this.titleFontSize = 12,
+    this.reserveSubtitle = false,
     this.focusNode,
   });
 
@@ -57,17 +58,17 @@ class MoviePosterCard extends StatelessWidget {
   final int titleMaxLines;
   final double titleFontSize;
 
+  /// Keeps the second line's room on a film that has none, so the posters of
+  /// a grid that mixes the two are all one height.
+  final bool reserveSubtitle;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final displayBadge = movie.hasVietsub ? l10n.vietsub : movie.badge;
-    final hasCounters =
-        (movie.views?.isNotEmpty ?? false) ||
-        (movie.likes?.isNotEmpty ?? false);
-    final originalTitle = movie.originalTitle;
-
-    final progressSeconds = libraryState?.lastPositionSeconds;
-    final progressEpisode = libraryState?.lastEpisodeName;
+    final subtitle = movie.alternateTitle;
+    final footer = showOverlays ? _buildFooterBadge() : null;
 
     return AppCard(
       margin: EdgeInsets.zero,
@@ -171,114 +172,31 @@ class MoviePosterCard extends StatelessWidget {
                 if (isSelected)
                   Positioned.fill(
                     child: Container(
-                      color: Theme.of(context).colorScheme.primary
-                          .withValues(alpha: 0.2),
+                      color: scheme.primary.withValues(alpha: 0.2),
                       child: Center(
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
+                            color: scheme.primary,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.check_rounded,
-                            color: Colors.white,
+                            color: scheme.onPrimary,
                             size: 24,
                           ),
                         ),
                       ),
                     ),
                   ),
-                if (showOverlays && hasCounters)
+                if (footer != null)
                   Positioned(
-                    bottom: 6,
                     left: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(Dimens.radiusSmall),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (movie.views?.isNotEmpty ?? false) ...[
-                            const Icon(
-                              Icons.visibility_rounded,
-                              size: 11,
-                              color: Colors.white70,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              movie.views!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                          if ((movie.views?.isNotEmpty ?? false) &&
-                              (movie.likes?.isNotEmpty ?? false))
-                            const SizedBox(width: 7),
-                          if (movie.likes?.isNotEmpty ?? false) ...[
-                            const Icon(
-                              Icons.favorite_rounded,
-                              size: 11,
-                              color: Colors.pinkAccent,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              movie.likes!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                if (showOverlays &&
-                    progressSeconds != null &&
-                    progressSeconds > 0)
-                  Positioned(
-                    bottom: 6,
                     right: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(Dimens.radiusSmall),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.play_arrow_rounded,
-                            size: 12,
-                            color: Colors.white70,
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            progressEpisode != null
-                                ? '$progressEpisode · ${formatDuration(Duration(seconds: progressSeconds))}'
-                                : formatDuration(
-                                    Duration(seconds: progressSeconds),
-                                  ),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
+                    bottom: 6,
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: footer,
                     ),
                   ),
               ],
@@ -300,23 +218,94 @@ class MoviePosterCard extends StatelessWidget {
                     height: 1.2,
                   ),
                 ),
-                if (originalTitle != null &&
-                    originalTitle.isNotEmpty &&
-                    originalTitle != movie.title)
+                if (subtitle != null || reserveSubtitle)
                   Text(
-                    originalTitle,
+                    // A space still takes the height of a line.
+                    subtitle ?? ' ',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: titleFontSize - 2,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.7),
+                      fontSize: titleFontSize - 1,
+                      color: scheme.onSurfaceVariant,
                       height: 1.2,
                     ),
                   ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// The one badge along the bottom of the poster: where the viewer left the
+  /// film, or how it is doing with everyone else when they have not started
+  /// it. Never both — a card is too narrow for the two side by side.
+  Widget? _buildFooterBadge() {
+    final position = libraryState?.lastPositionSeconds;
+    if (position != null && position > 0) {
+      final time = formatDuration(Duration(seconds: position));
+      final episode = libraryState?.lastEpisodeName;
+      return _FooterBadge(
+        items: [
+          (
+            icon: Icons.play_arrow_rounded,
+            color: Colors.white70,
+            label: episode == null ? time : '$episode · $time',
+          ),
+        ],
+      );
+    }
+
+    final views = movie.views ?? '';
+    final likes = movie.likes ?? '';
+    if (views.isEmpty && likes.isEmpty) return null;
+    return _FooterBadge(
+      items: [
+        if (views.isNotEmpty)
+          (icon: Icons.visibility_rounded, color: Colors.white70, label: views),
+        if (likes.isNotEmpty)
+          (
+            icon: Icons.favorite_rounded,
+            color: Colors.pinkAccent,
+            label: likes,
+          ),
+      ],
+    );
+  }
+}
+
+/// Icon-and-label pairs on a dark plate that reads over any poster. Labels are
+/// cut rather than let past the poster's edge.
+class _FooterBadge extends StatelessWidget {
+  const _FooterBadge({required this.items});
+
+  final List<({IconData icon, Color color, String label})> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(Dimens.radiusSmall),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 3,
+        children: [
+          for (final (index, item) in items.indexed) ...[
+            if (index > 0) const SizedBox(width: 1),
+            Icon(item.icon, size: 12, color: item.color),
+            Flexible(
+              child: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ),
+          ],
         ],
       ),
     );

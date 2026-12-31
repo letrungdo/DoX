@@ -2960,6 +2960,42 @@ abstract class AppLocalizations {
   /// **'Could not load movie library.'**
   String get loadMoviesFailed;
 
+  /// No description provided for @loadMoreMoviesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more movies.'**
+  String get loadMoreMoviesFailed;
+
+  /// No description provided for @changeMovieServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change server'**
+  String get changeMovieServer;
+
+  /// No description provided for @deleteMovieServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete server'**
+  String get deleteMovieServer;
+
+  /// No description provided for @confirmDeleteMovieServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \'{name}\' from the server list?'**
+  String confirmDeleteMovieServer(String name);
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
   /// No description provided for @invalidMovieServerUrl.
   ///
   /// In en, this message translates to:
@@ -4596,6 +4632,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the channel list. Check your connection and try again.'**
   String get tvLoadFailed;
+
+  /// No description provided for @tvSearchAllGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Search every category'**
+  String get tvSearchAllGroups;
 
   /// No description provided for @tvPlaybackFailed.
   ///

@@ -17,7 +17,10 @@ import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_bar/app_bar_sync_icon.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
+import 'package:do_x/widgets/empty_state.dart';
+import 'package:do_x/widgets/input/app_search_field.dart';
 import 'package:do_x/widgets/loading.dart';
+import 'package:do_x/widgets/pinned_header_delegate.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/app_chip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -231,32 +234,36 @@ class _TvScreenState extends ScreenState<TvScreen, TvViewModel>
             // the button in the app bar, into a layer of its own.
             if (!deviceType.isTv)
               Padding(
-                padding: EdgeInsets.fromLTRB(
+                padding: const EdgeInsets.fromLTRB(
                   Dimens.pagePadding,
-                  12,
+                  8,
                   Dimens.pagePadding,
                   4,
                 ),
-                child: _buildSearchField(viewModel, l10n),
+                child: AppSearchField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  hintText: l10n.tvSearchHint,
+                  onChanged: (query) => _search(query),
+                  onSubmitted: (query) => _search(query, immediately: true),
+                ),
               ),
             Expanded(
               child: RefreshIndicator.adaptive(
                 onRefresh: viewModel.onRefresh,
+                // Drops in under the pinned chips instead of on top of them.
+                edgeOffset: _areChipsPinned(viewModel) ? _groupChipsHeight : 0,
                 child: CustomScrollView(
                   controller: _scrollController,
                   // The grid can be shorter than the viewport — one
                   // search result, or none — and pull to refresh has
                   // to keep working when it is.
                   physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   slivers: [
                     if (viewModel.groups.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: _buildGroupChips(
-                          viewModel,
-                          l10n,
-                          Dimens.pagePadding,
-                        ),
-                      ),
+                      _buildGroupChipsSliver(viewModel, l10n),
                     _buildContent(viewModel, l10n, Dimens.pagePadding),
                   ],
                 ),
@@ -350,71 +357,65 @@ class _TvScreenState extends ScreenState<TvScreen, TvViewModel>
     );
   }
 
-  Widget _buildSearchField(TvViewModel viewModel, AppLocalizations l10n) {
-    return TextField(
-      controller: _searchController,
-      focusNode: _searchFocusNode,
-      onChanged: viewModel.search,
-      textInputAction: TextInputAction.search,
-      decoration: InputDecoration(
-        hintText: l10n.tvSearchHint,
-        prefixIcon: const Icon(Icons.search_rounded),
-        suffixIcon: _searchController.text.isEmpty
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.clear_rounded),
-                onPressed: () {
-                  _searchController.clear();
-                  viewModel.search('');
-                  setState(() {});
-                },
-              ),
+  /// Filters the grid and shows it from the top: how far down the last list
+  /// was scrolled says nothing about this one.
+  void _search(String query, {bool immediately = false}) {
+    vm.search(query, immediately: immediately);
+    _scrollToTop();
+  }
+
+  void _selectGroup(String? group) {
+    vm.selectGroup(group);
+    _scrollToTop();
+  }
+
+  void _scrollToTop() {
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  }
+
+  /// Portrait keeps the categories under the search box — there is height to
+  /// spare, and a list this long is otherwise a long way back up to them.
+  /// Landscape is too short for that, so there they scroll away with the grid,
+  /// as the movie page's do.
+  bool _areChipsPinned(TvViewModel viewModel) =>
+      viewModel.groups.isNotEmpty &&
+      MediaQuery.orientationOf(context) == Orientation.portrait;
+
+  Widget _buildGroupChipsSliver(TvViewModel viewModel, AppLocalizations l10n) {
+    final chips = _buildGroupChips(viewModel, l10n);
+    if (!_areChipsPinned(viewModel)) return SliverToBoxAdapter(child: chips);
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: PinnedHeaderDelegate(
+        height: _groupChipsHeight,
+        color: context.theme.scaffoldBackgroundColor,
+        child: chips,
       ),
-      // Only the clear button depends on this, and the view model already
-      // rebuilds the list.
-      onTapOutside: (_) => FocusScope.of(context).unfocus(),
     );
   }
 
-  /// Keep the clip inside the page margins and the viewport inside fixed
-  /// gutters, so chip shadows have room without painting into the page padding.
-  Widget _buildGroupChips(
-    TvViewModel viewModel,
-    AppLocalizations l10n,
-    double horizontalPadding,
-  ) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      child: ClipRect(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: SizedBox(
-            height: _groupChipsHeight,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const ClampingScrollPhysics(),
-              clipBehavior: Clip.none,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: viewModel.groups.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return AppChip(
-                    label: l10n.all,
-                    isSelected: viewModel.selectedGroup == null,
-                    onTap: () => viewModel.selectGroup(null),
-                  );
-                }
-                final group = viewModel.groups[index - 1];
-                return AppChip(
-                  label: tvCategoryLabel(group, l10n),
-                  isSelected: viewModel.selectedGroup == group,
-                  onTap: () => viewModel.selectGroup(group),
-                );
-              },
-            ),
-          ),
+  /// The row runs edge to edge with the page margin inside it: at rest the
+  /// first chip lines up with the cards below, and a chip on its way out
+  /// leaves at the edge of the screen rather than at an invisible line.
+  Widget _buildGroupChips(TvViewModel viewModel, AppLocalizations l10n) {
+    return SizedBox(
+      height: _groupChipsHeight,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: Dimens.pagePadding,
+          vertical: 8,
         ),
+        itemCount: viewModel.groups.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final group = index == 0 ? null : viewModel.groups[index - 1];
+          return AppChip(
+            label: group == null ? l10n.all : tvCategoryLabel(group, l10n),
+            isSelected: viewModel.selectedGroup == group,
+            onTap: () => _selectGroup(group),
+          );
+        },
       ),
     );
   }
@@ -433,24 +434,35 @@ class _TvScreenState extends ScreenState<TvScreen, TvViewModel>
     if (viewModel.hasError) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: _buildMessage(
+        child: EmptyState(
           icon: Icons.cloud_off_rounded,
           message: l10n.tvLoadFailed,
-          action: AppButton(
-            onPressed: viewModel.onRefresh,
-            child: Text(l10n.retry),
-          ),
+          actions: [
+            AppButton(
+              accent: context.theme.colorScheme.primary,
+              onPressed: viewModel.onRefresh,
+              child: Text(l10n.retry),
+            ),
+          ],
         ),
       );
     }
     if (viewModel.channels.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
-        child: _buildMessage(
+        child: EmptyState(
           icon: Icons.live_tv_rounded,
           message: viewModel.isFilteredEmpty
               ? l10n.tvNoResults
               : l10n.tvNoChannels,
+          actions: [
+            // The channel may well be on air, just not under this category.
+            if (viewModel.isFilteredEmpty && viewModel.selectedGroup != null)
+              AppButton(
+                onPressed: () => _selectGroup(null),
+                child: Text(l10n.tvSearchAllGroups),
+              ),
+          ],
         ),
       );
     }
@@ -477,7 +489,7 @@ class _TvScreenState extends ScreenState<TvScreen, TvViewModel>
             horizontalPadding,
             _gridTopPadding,
             horizontalPadding,
-            MediaQuery.paddingOf(context).bottom + 24,
+            MediaQuery.paddingOf(context).bottom + Dimens.gridBottomPadding,
           ),
           sliver: SliverGrid.builder(
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -499,25 +511,6 @@ class _TvScreenState extends ScreenState<TvScreen, TvViewModel>
           ),
         );
       },
-    );
-  }
-
-  Widget _buildMessage({
-    required IconData icon,
-    required String message,
-    Widget? action,
-  }) {
-    return Padding(
-      padding: Dimens.screenPadding,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 12,
-        children: [
-          Icon(icon, size: 48, color: context.theme.disabledColor),
-          Text(message, textAlign: TextAlign.center),
-          ?action,
-        ],
-      ),
     );
   }
 

@@ -320,6 +320,9 @@ class _TvPlayerScreenState extends State<TvPlayerScreen> {
         _listener = listener;
         _isLoading = false;
       });
+      // The bar stayed up while there was nothing to see, and its countdown
+      // may have run out in the meantime: it starts over with the picture.
+      if (_showControls) _scheduleHideControls();
       // A channel is on screen, so the display stays on it.
       unawaited(_setWakelock(true));
     } on Object catch (e, st) {
@@ -562,7 +565,8 @@ class _TvPlayerScreenState extends State<TvPlayerScreen> {
     _hideControlsTimer?.cancel();
     _hideControlsTimer = Timer(Dimens.playerControlsTimeout, () {
       // While playback is broken the controls are the only way out of the
-      // page, so they stay put until something plays.
+      // page, so they stay put until something plays — [_open] starts the
+      // countdown again when it does.
       if (!mounted || _hasError || _isLoading) return;
       // The remote goes back to the picture with the bar it was resting on.
       // Left where it was it would be holding a button nobody can see, and

@@ -219,11 +219,13 @@ class PlayerVolumePopup extends StatelessWidget {
     required this.volume,
     required this.onChanged,
     required this.onChangeStart,
+    required this.onChangeEnd,
   });
 
   final double volume;
   final ValueChanged<double> onChanged;
   final VoidCallback onChangeStart;
+  final VoidCallback onChangeEnd;
 
   /// Wide enough for "100" to stay on one line and for the upright slider to
   /// keep a usable touch target.
@@ -276,6 +278,7 @@ class PlayerVolumePopup extends StatelessWidget {
                   child: Slider(
                     value: volume,
                     onChangeStart: (_) => onChangeStart(),
+                    onChangeEnd: (_) => onChangeEnd(),
                     onChanged: onChanged,
                     activeColor: Colors.pinkAccent,
                     inactiveColor: Colors.white30,

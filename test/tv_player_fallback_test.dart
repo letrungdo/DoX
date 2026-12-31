@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/model/tv_channel.dart';
 import 'package:do_x/screen/tv/tv_player_screen.dart';
+import 'package:do_x/widgets/loading.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,5 +139,58 @@ void main() {
 
     // B and C were walked past, not watched: no player was started for them.
     expect(platform.opened, [playlist.first.url, playlist.last.url]);
+  });
+
+  group('the bar over the picture leaves by itself', () {
+    double opacity(WidgetTester tester) => tester
+        .widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity))
+        .first
+        .opacity;
+
+    testWidgets('on a channel that took its time to come up', (tester) async {
+      final gate = Completer<void>();
+      VideoPlayerPlatform.instance = FakeVideoPlayerPlatform(
+        playing: {_live},
+        held: {_live: gate},
+      );
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: TvPlayerScreen(
+            channel: TvChannel(id: 'a', name: 'A', urls: [_live]),
+          ),
+        ),
+      );
+      // Longer than the bar stays up, which is held there by the loading.
+      await tester.pump(const Duration(seconds: 5));
+      expect(opacity(tester), 1);
+
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(Loading), findsNothing);
+      await tester.pump(const Duration(seconds: 6));
+      expect(opacity(tester), 0);
+    });
+
+    testWidgets('once a retry brings the channel back', (tester) async {
+      final playing = <String>{};
+      VideoPlayerPlatform.instance = FakeVideoPlayerPlatform(playing: playing);
+      await pumpPlayer(
+        tester,
+        const TvChannel(id: 'a', name: 'A', urls: [_live]),
+      );
+      // The error keeps it up: it is the way out of the page.
+      await tester.pump(const Duration(seconds: 6));
+      expect(opacity(tester), 1);
+
+      playing.add(_live);
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await tester.tap(find.text(l10n.retry));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 6));
+      expect(opacity(tester), 0);
+    });
   });
 }

@@ -1796,6 +1796,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loadMoviesFailed => 'Không thể tải thư viện phim.';
 
   @override
+  String get loadMoreMoviesFailed => 'Không tải thêm được phim.';
+
+  @override
+  String get changeMovieServer => 'Đổi server';
+
+  @override
+  String get deleteMovieServer => 'Xóa server';
+
+  @override
+  String confirmDeleteMovieServer(String name) {
+    return 'Xóa \'$name\' khỏi danh sách server?';
+  }
+
+  @override
+  String get clearFilters => 'Bỏ lọc';
+
+  @override
+  String get clearSearch => 'Xóa nội dung tìm';
+
+  @override
   String get invalidMovieServerUrl => 'Movie Server URL không hợp lệ.';
 
   @override
@@ -2694,6 +2714,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get tvLoadFailed =>
       'Không tải được danh sách kênh. Kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get tvSearchAllGroups => 'Tìm ở mọi chuyên mục';
 
   @override
   String get tvPlaybackFailed =>

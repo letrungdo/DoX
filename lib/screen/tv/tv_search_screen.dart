@@ -9,6 +9,8 @@ import 'package:do_x/screen/tv/tv_channel_card.dart';
 import 'package:do_x/view_model/tv/tv_view_model.dart';
 import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
+import 'package:do_x/widgets/empty_state.dart';
+import 'package:do_x/widgets/input/app_search_field.dart';
 import 'package:do_x/widgets/input/tv_search_keyboard.dart';
 import 'package:do_x/widgets/loading.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,11 +125,11 @@ class _TvSearchScreenState extends State<TvSearchScreen> {
   Widget _buildField(TvViewModel viewModel, AppLocalizations l10n) {
     return TvSearchKeyboard(
       field: _focusNode,
-      child: TextField(
+      child: AppSearchField(
         controller: _controller,
         focusNode: _focusNode,
+        hintText: l10n.tvSearchHint,
         onChanged: viewModel.search,
-        textInputAction: TextInputAction.search,
         onEditingComplete: () {
           // The query as it stands, not as it was a debounce ago.
           viewModel.search(_controller.text, immediately: true);
@@ -136,20 +138,6 @@ class _TvSearchScreenState extends State<TvSearchScreen> {
             results: _resultsFocusNode,
           );
         },
-        decoration: InputDecoration(
-          hintText: l10n.tvSearchHint,
-          prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: _controller.text.isEmpty
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.clear_rounded),
-                  onPressed: () {
-                    _controller.clear();
-                    viewModel.search('');
-                    setState(() {});
-                  },
-                ),
-        ),
       ),
     );
   }
@@ -157,21 +145,7 @@ class _TvSearchScreenState extends State<TvSearchScreen> {
   Widget _buildResults(TvViewModel viewModel, AppLocalizations l10n) {
     if (viewModel.isLoading) return const Center(child: Loading());
     if (viewModel.channels.isEmpty) {
-      return Padding(
-        padding: Dimens.screenPadding,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 12,
-          children: [
-            Icon(
-              Icons.live_tv_rounded,
-              size: 48,
-              color: Theme.of(context).disabledColor,
-            ),
-            Text(l10n.tvNoResults, textAlign: TextAlign.center),
-          ],
-        ),
-      );
+      return EmptyState(icon: Icons.live_tv_rounded, message: l10n.tvNoResults);
     }
 
     // The same tiles as the channel page, at the same size and full width:
@@ -200,7 +174,7 @@ class _TvSearchScreenState extends State<TvSearchScreen> {
             Dimens.pagePadding,
             _gridTopPadding,
             Dimens.pagePadding,
-            MediaQuery.paddingOf(context).bottom + 24,
+            MediaQuery.paddingOf(context).bottom + Dimens.gridBottomPadding,
           ),
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: Dimens.tvChannelTileMaxWidth,

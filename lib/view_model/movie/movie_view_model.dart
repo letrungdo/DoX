@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:do_x/extensions/context_extensions.dart';
 import 'package:do_x/model/movie_model.dart';
 import 'package:do_x/repository/client/error_handler.dart';
 import 'package:do_x/services/movie_library_service.dart';
@@ -45,6 +46,17 @@ class MovieViewModel extends CoreViewModel {
   bool _hasMore = true;
   bool get hasMore => _hasMore;
 
+  /// Set when the list could not be fetched and there is nothing to show for
+  /// it. A refresh that fails over a list already on screen leaves that list
+  /// there and says so in a toast instead.
+  bool _hasError = false;
+  bool get hasError => _hasError;
+
+  /// Set when the next page could not be fetched. The list stops asking for it
+  /// on its own from then on and waits for [retryLoadMore].
+  bool _hasLoadMoreError = false;
+  bool get hasLoadMoreError => _hasLoadMoreError;
+
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
 
@@ -89,6 +101,7 @@ class MovieViewModel extends CoreViewModel {
   Future<void> _initData() async {
     try {
       _isLoading = true;
+      _hasError = false;
       notifyListenersSafe();
       // The saved server is a fixed address that redirects to wherever the site
       // lives today, and that changes without warning — so re-check it on every
@@ -108,9 +121,15 @@ class MovieViewModel extends CoreViewModel {
     } catch (e, st) {
       logger.e('MovieViewModel _initData failed', error: e, stackTrace: st);
       _isLoading = false;
+      _hasError = _movies.isEmpty;
       notifyListenersSafe();
     }
   }
+
+  /// Tries again after a failure. A server whose categories never arrived has
+  /// to be read from the start; otherwise only the list is missing.
+  Future<void> retry() =>
+      _categories.isEmpty ? _initData() : loadMovies(refresh: true);
 
   /// Re-checks where the saved server redirects to while the page is already
   /// loading from the last known address, and reloads it if the site moved.
@@ -137,6 +156,10 @@ class MovieViewModel extends CoreViewModel {
     final generation = ++_loadGeneration;
     final isLibraryCollection = _collection != MovieCollection.browse;
     var receivedLibraryBatch = false;
+    // What the list on screen had reached, for a refresh that fails and has to
+    // hand it back as it was.
+    final previousPage = _currentPage;
+    final previousHasMore = _hasMore;
 
     _isFetching = true;
     if (refresh) {
@@ -145,6 +168,10 @@ class MovieViewModel extends CoreViewModel {
       renewCancelToken('superseded');
       _isLoading = !silent;
       _isLoadingMore = false;
+      // A silent refresh shows no spinner, so the page goes on saying what it
+      // said until the answer is in.
+      if (!silent) _hasError = false;
+      _hasLoadMoreError = false;
       _currentPage = 1;
       _hasMore = true;
     }
@@ -210,19 +237,30 @@ class MovieViewModel extends CoreViewModel {
       _isFetching = false;
       _isLoading = false;
       _isLoadingMore = false;
-      _hasMore = false;
-      if (refresh) {
+      // A silent refresh is the same list asked for again, so a failure leaves
+      // it on screen. Anything else asked for a different one, and what is
+      // still up answers the question before it.
+      final keepsList = silent && _movies.isNotEmpty;
+      if (keepsList) {
+        if (!receivedLibraryBatch) {
+          _currentPage = previousPage;
+          _hasMore = previousHasMore;
+        }
+      } else {
+        _hasMore = false;
         _movies = [];
         _movieIds.clear();
         _libraryStates.clear();
+        _hasError = !result.isCancelByUser;
       }
       notifyListenersSafe();
-      if (!result.isCancelByUser && context.mounted) {
-        showAppError(context, error, onRetry: () => loadMovies(refresh: true));
+      if (keepsList && !result.isCancelByUser && context.mounted) {
+        context.showToast(context.l10n.loadMoviesFailed, isError: true);
       }
       return;
     }
 
+    _hasError = false;
     final response = result.data ?? const MovieResponse(movies: [], total: 0);
     if (isLibraryCollection) {
       _isFetching = false;
@@ -278,7 +316,7 @@ class MovieViewModel extends CoreViewModel {
   }
 
   Future<void> loadMoreMovies() async {
-    if (_isLoadingMore || !_hasMore) {
+    if (_isLoadingMore || !_hasMore || _hasLoadMoreError) {
       return;
     }
     final generation = _loadGeneration;
@@ -341,7 +379,9 @@ class MovieViewModel extends CoreViewModel {
     if (result.isError) {
       _isLoadingMore = false;
       _isFetching = false;
-      _hasMore = false;
+      // The page was never read, so it is the one the retry asks for.
+      _currentPage--;
+      _hasLoadMoreError = true;
       notifyListenersSafe();
       return;
     }
@@ -383,6 +423,12 @@ class MovieViewModel extends CoreViewModel {
       }
     }
     notifyListenersSafe();
+  }
+
+  /// Asks again for the page [loadMoreMovies] could not fetch.
+  Future<void> retryLoadMore() {
+    _hasLoadMoreError = false;
+    return loadMoreMovies();
   }
 
   Future<Map<String, MovieLibraryState>> _loadLibraryStates(
@@ -452,6 +498,17 @@ class MovieViewModel extends CoreViewModel {
     } else {
       _selectedGenre = category;
     }
+    loadMovies(refresh: true);
+  }
+
+  /// Whether a country or a genre is narrowing the list.
+  bool get hasFilter => _selectedCountry != null || _selectedGenre != null;
+
+  /// Drops the country and the genre together.
+  void clearFilters() {
+    if (!hasFilter) return;
+    _selectedCountry = null;
+    _selectedGenre = null;
     loadMovies(refresh: true);
   }
 

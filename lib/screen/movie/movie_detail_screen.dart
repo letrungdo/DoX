@@ -656,9 +656,15 @@ class _MovieDetailScreenState
       unawaited(_vm.loadNativeVideoTracks(controller));
       return true;
     } catch (e) {
-      await controller.dispose();
+      // Not awaited: a controller whose creation threw never finishes
+      // disposing — it waits on the very creation that failed — and the
+      // spinner, the message and the retry below would wait with it.
+      unawaited(controller.dispose());
       if (!mounted || generation != _controllerGeneration) return false;
       _vm.setStreamLoading(false);
+      // The film this one was to replace may still be running, under the
+      // controls the attempt brought up.
+      if (_videoController?.value.isPlaying ?? false) _startControlsTimer();
       // A failed recovery attempt is reported by the retry that gives up, not
       // by every round of it.
       if (!isRecovery) {
@@ -912,9 +918,19 @@ class _MovieDetailScreenState
     _videoFocusNode.requestFocus();
   }
 
+  /// Whether the volume slider is opened by a tap on its button and closed by
+  /// another, rather than by a pointer resting there. Nothing tells a tapped
+  /// one that the viewer is done with it, so it leaves with the controls
+  /// instead of holding them up.
+  bool get _opensVolumeByTap =>
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Counts down to the controls leaving by themselves. Whatever brings them
+  /// up has to call this, or they stay until the next touch.
   void _startControlsTimer() {
     _controlsTimer?.cancel();
-    if (_isPlaying && !_showVolumeControl) {
+    if (_isPlaying && (!_showVolumeControl || _opensVolumeByTap)) {
       _controlsTimer = Timer(Dimens.playerControlsTimeout, () {
         // An idle timer, not a mouse-only one: on a television the remote is
         // *always* resting on a bar, so a bar the focus is on has to go too,
@@ -1020,10 +1036,9 @@ class _MovieDetailScreenState
   }
 
   void _toggleVolumeControl() {
-    _controlsTimer?.cancel();
     _volumeHideTimer?.cancel();
     setState(() => _showVolumeControl = !_showVolumeControl);
-    if (!_showVolumeControl) _startControlsTimer();
+    _startControlsTimer();
   }
 
   void _handleVolumeTap() {
@@ -1033,10 +1048,7 @@ class _MovieDetailScreenState
       _toggleMute();
       return;
     }
-    final isMobile =
-        defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS;
-    if (isMobile) {
+    if (_opensVolumeByTap) {
       _toggleVolumeControl();
     } else {
       _toggleMute();
@@ -1452,6 +1464,7 @@ class _MovieDetailScreenState
       _showControls = !isTv;
       if (isTv) _showVolumeControl = false;
     });
+    _onPlayerRebuilt();
     widget.onFullScreenChanged?.call(true);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     if (_supportsOrientationManager && !_isRotationLocked) {
@@ -1465,11 +1478,24 @@ class _MovieDetailScreenState
       _isFullScreen = false;
       _showControls = true;
     });
+    _onPlayerRebuilt();
     widget.onFullScreenChanged?.call(false);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     if (_supportsOrientationManager && !_isRotationLocked) {
       FlutterOrientationManager.resetToPortrait();
     }
+  }
+
+  /// Going in or out of full screen builds the player anew, with its controls
+  /// up. It is reached by turning the phone and by back as much as by the
+  /// button, so the countdown starts here and not in each of them.
+  ///
+  /// The seek bar the pointer was on goes without saying the pointer left it,
+  /// and a hover nobody ends would hold the controls up for good. The new bar
+  /// reports its own if the pointer is over it.
+  void _onPlayerRebuilt() {
+    _timeline.value = _timeline.value.copyWith(isHovering: false);
+    if (_showControls) _startControlsTimer();
   }
 
   /// Toggle full screen manually
@@ -1480,7 +1506,6 @@ class _MovieDetailScreenState
     } else {
       _enterFullScreen();
     }
-    _startControlsTimer();
   }
 
   void _setVideoCover(bool isCover) {
@@ -1609,9 +1634,12 @@ class _MovieDetailScreenState
   void _commitScrub() {
     _scrubCommitTimer?.cancel();
     final controller = _videoController;
-    if (!_isScrubbing || controller == null) return;
+    if (!_isScrubbing) return;
     final target = _dragPosition;
+    // Even with no film left to seek: a scrub still open when the next one
+    // starts would hold its controls up.
     _timeline.value = _timeline.value.copyWith(isScrubbing: false);
+    if (controller == null) return;
     unawaited(controller.seekTo(target));
     _startControlsTimer();
   }
@@ -3044,6 +3072,7 @@ class _MovieDetailScreenState
                                             onChanged: _setVolume,
                                             onChangeStart: () =>
                                                 _controlsTimer?.cancel(),
+                                            onChangeEnd: _startControlsTimer,
                                           ),
                                         ),
                                       ),

@@ -1797,6 +1797,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadMoviesFailed => 'Could not load movie library.';
 
   @override
+  String get loadMoreMoviesFailed => 'Could not load more movies.';
+
+  @override
+  String get changeMovieServer => 'Change server';
+
+  @override
+  String get deleteMovieServer => 'Delete server';
+
+  @override
+  String confirmDeleteMovieServer(String name) {
+    return 'Remove \'$name\' from the server list?';
+  }
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
   String get invalidMovieServerUrl => 'Invalid Movie Server URL.';
 
   @override
@@ -2704,6 +2724,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tvLoadFailed =>
       'Could not load the channel list. Check your connection and try again.';
+
+  @override
+  String get tvSearchAllGroups => 'Search every category';
 
   @override
   String get tvPlaybackFailed =>

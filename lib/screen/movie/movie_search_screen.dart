@@ -5,12 +5,15 @@ import 'package:do_x/constants/dimens.dart';
 import 'package:do_x/extensions/widget_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/model/movie_model.dart';
-import 'package:do_x/screen/movie/movie_poster_card.dart';
+import 'package:do_x/screen/movie/movie_grid.dart';
 import 'package:do_x/view_model/movie/movie_view_model.dart';
 import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
+import 'package:do_x/widgets/empty_state.dart';
+import 'package:do_x/widgets/input/app_search_field.dart';
 import 'package:do_x/widgets/input/tv_search_keyboard.dart';
 import 'package:do_x/widgets/loading.dart';
+import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -88,7 +91,6 @@ class _MovieSearchScreenState extends State<MovieSearchScreen> {
   }
 
   void _onQueryChanged(String query) {
-    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(_debounceDelay, () => _search(query));
   }
@@ -140,37 +142,14 @@ class _MovieSearchScreenState extends State<MovieSearchScreen> {
   }
 
   Widget _buildField(AppLocalizations l10n) {
-    final scheme = Theme.of(context).colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Dimens.radiusControl),
-      borderSide: BorderSide(color: scheme.outlineVariant, width: 1),
-    );
     return TvSearchKeyboard(
       field: _focusNode,
-      child: TextField(
+      child: AppSearchField(
         controller: _controller,
         focusNode: _focusNode,
+        hintText: l10n.searchMoviesPlaceholder,
         onChanged: _onQueryChanged,
-        textInputAction: TextInputAction.search,
         onEditingComplete: _onSubmitted,
-        decoration: InputDecoration(
-          hintText: l10n.searchMoviesPlaceholder,
-          prefixIcon: const Icon(Icons.search_rounded),
-          suffixIcon: _controller.text.isEmpty
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.clear_rounded),
-                  onPressed: () {
-                    _controller.clear();
-                    _onQueryChanged('');
-                  },
-                ),
-          isDense: true,
-          filled: true,
-          fillColor: scheme.surface,
-          border: border,
-          enabledBorder: border,
-        ),
       ),
     );
   }
@@ -179,58 +158,37 @@ class _MovieSearchScreenState extends State<MovieSearchScreen> {
     if (viewModel.isLoading && viewModel.movies.isEmpty) {
       return const Center(child: Loading());
     }
+    if (viewModel.hasError) {
+      return EmptyState(
+        icon: Icons.cloud_off_rounded,
+        message: l10n.loadMoviesFailed,
+        actions: [
+          AppButton(
+            onPressed: () => unawaited(viewModel.retry()),
+            child: Text(l10n.retry),
+          ),
+        ],
+      );
+    }
     if (viewModel.movies.isEmpty) {
-      return Padding(
-        padding: Dimens.screenPadding,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 12,
-          children: [
-            Icon(
-              Icons.movie_outlined,
-              size: 48,
-              color: Theme.of(context).disabledColor,
-            ),
-            Text(l10n.noMoviesFound, textAlign: TextAlign.center),
-          ],
-        ),
+      return EmptyState(
+        icon: Icons.movie_outlined,
+        message: l10n.noMoviesFound,
       );
     }
 
-    final loadingMore = viewModel.isLoadingMore ? 2 : 0;
-    return GridView.builder(
+    return CustomScrollView(
       controller: _scrollController,
-      padding: EdgeInsets.fromLTRB(
-        Dimens.pagePadding,
-        8,
-        Dimens.pagePadding,
-        MediaQuery.paddingOf(context).bottom + 24,
-      ),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 220,
-        childAspectRatio: 1.0,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: viewModel.movies.length + loadingMore,
-      itemBuilder: (context, index) {
-        if (index >= viewModel.movies.length) {
-          return const Card(child: Center(child: Loading()));
-        }
-        final movie = viewModel.movies[index];
-        final libraryState = viewModel.libraryStates[movie.id];
-        return MoviePosterCard(
-          movie: movie,
-          isWatched: libraryState?.watchedAt != null,
-          isFavorite: libraryState?.isFavorite ?? false,
-          libraryState: libraryState,
+      slivers: [
+        MovieGridSliver(
+          vm: viewModel,
           // The film is opened by the page behind, where the player lives as
           // an overlay over the grid — so the pick is handed back rather than
           // played here.
-          onTap: (cardRect) =>
+          onTap: (movie, cardRect) =>
               Navigator.of(context).pop((movie: movie, cardRect: cardRect)),
-        );
-      },
+        ),
+      ],
     ).contentConstrainedBox();
   }
 }

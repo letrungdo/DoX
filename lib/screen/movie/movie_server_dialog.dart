@@ -37,6 +37,9 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
   bool _isAdding = false;
   bool _isSaving = false;
 
+  /// What is wrong with the address in the field, shown under it.
+  String? _urlError;
+
   @override
   void initState() {
     super.initState();
@@ -53,7 +56,10 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
   /// Shows the URL field and puts the caret in it, whether the row was opened
   /// to add a server or to edit one.
   void _enterInputMode(VoidCallback mutate) {
-    setState(mutate);
+    setState(() {
+      mutate();
+      _urlError = null;
+    });
     // After the frame that builds the field: it does not exist yet, so its node
     // has nothing to attach to until then.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,8 +93,12 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
     // `https://` is optional in the field; the service fills it in. What is
     // saved is what the user typed — a server that has moved answers with a
     // redirect, and that is resolved on every launch rather than baked in here.
+    if (!movieService.isValidServerUrl(_urlController.text)) {
+      setState(() => _urlError = context.l10n.invalidMovieServerUrl);
+      _urlFocusNode.requestFocus();
+      return;
+    }
     final url = movieService.normalizeServerUrl(_urlController.text);
-    if (url.isEmpty) return;
 
     setState(() => _isSaving = true);
     if (_isAdding) {
@@ -122,6 +132,22 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
     widget.onServerChanged();
   }
 
+  Future<void> _deleteServer(String url) async {
+    final l10n = context.l10n;
+    final isConfirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.deleteMovieServer,
+      message: l10n.confirmDeleteMovieServer(movieService.getLabelForUrl(url)),
+      confirmText: l10n.delete,
+      isDestructive: true,
+    );
+    if (!isConfirmed) return;
+    final wasInUse = url == _currentBaseUrl;
+    await movieService.deleteServer(url);
+    _refreshServers();
+    if (wasInUse) widget.onServerChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -151,6 +177,7 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
               size: _actionButtonSize,
               iconSize: 20,
               icon: Icons.add_rounded,
+              tooltip: l10n.addMovieServerUrl,
               onPressed: () => _enterInputMode(() {
                 _isAdding = true;
                 _urlController.clear();
@@ -172,8 +199,13 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
                   focusNode: _urlFocusNode,
                   autofocus: true,
                   keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  onChanged: (_) {
+                    if (_urlError != null) setState(() => _urlError = null);
+                  },
                   decoration: InputDecoration(
                     hintText: l10n.serverUrlHint,
+                    errorText: _urlError,
                     suffixIcon: _isSaving
                         ? const Padding(
                             padding: EdgeInsets.all(14),
@@ -183,6 +215,7 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
                             ),
                           )
                         : IconButton(
+                            tooltip: l10n.save,
                             icon: const Icon(
                               Icons.check_circle_outline_rounded,
                             ),
@@ -239,9 +272,9 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
                           ),
                           subtitle: Text(
                             url,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -265,18 +298,14 @@ class _MovieServerDialogState extends State<MovieServerDialog> {
                                         iconSize: 20,
                                         color: theme.colorScheme.error,
                                         icon: Icons.delete_outline_rounded,
-                                        onPressed: () async {
-                                          await movieService.deleteServer(url);
-                                          _refreshServers();
-                                          if (isSelected) {
-                                            widget.onServerChanged();
-                                          }
-                                        },
+                                        tooltip: l10n.deleteMovieServer,
+                                        onPressed: () => _deleteServer(url),
                                       ),
                                     AppIconButton(
                                       size: _actionButtonSize,
                                       iconSize: 20,
                                       icon: Icons.edit_outlined,
+                                      tooltip: l10n.editMovieServerUrl,
                                       onPressed: () => _enterInputMode(() {
                                         _editingUrl = url;
                                         _urlController.text = url;

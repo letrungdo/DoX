@@ -9,12 +9,15 @@ import 'package:do_x/model/movie_model.dart';
 import 'package:do_x/router/app_router.gr.dart';
 import 'package:do_x/screen/core/screen_state.dart';
 import 'package:do_x/screen/core/tab_reselect.mixin.dart';
+import 'package:do_x/screen/movie/movie_count_badge.dart';
 import 'package:do_x/screen/movie/movie_detail_controller.dart';
 import 'package:do_x/screen/movie/movie_detail_screen.dart';
 import 'package:do_x/screen/movie/movie_filter_sheet.dart';
+import 'package:do_x/screen/movie/movie_grid.dart';
 import 'package:do_x/screen/movie/movie_player_layout.dart';
 import 'package:do_x/screen/movie/movie_poster_card.dart';
 import 'package:do_x/screen/movie/movie_search_screen.dart';
+import 'package:do_x/screen/movie/movie_server_config_view.dart';
 import 'package:do_x/screen/movie/movie_server_dialog.dart';
 import 'package:do_x/services/movie_library_service.dart';
 import 'package:do_x/services/movie_service.dart';
@@ -27,6 +30,9 @@ import 'package:do_x/widgets/app_bar/app_bar_base.dart';
 import 'package:do_x/widgets/app_bar/app_bar_sync_icon.dart';
 import 'package:do_x/widgets/app_scaffold.dart';
 import 'package:do_x/widgets/dialog/app_modal.dart';
+import 'package:do_x/widgets/empty_state.dart';
+import 'package:do_x/widgets/input/app_search_field.dart';
+import 'package:do_x/widgets/pinned_header_delegate.dart';
 import 'package:do_x/widgets/surface/app_button.dart';
 import 'package:do_x/widgets/surface/app_chip.dart';
 import 'package:do_x/widgets/surface/app_pressable.dart';
@@ -60,9 +66,13 @@ const _searchAnimationDuration = Duration(milliseconds: 260);
 const _resumeReloadAge = Duration(minutes: 5);
 
 /// Centre of the search field's prefix icon in body coordinates: the field's
-/// 16px side padding and 8px top padding, plus the prefix slot inside it. Used
-/// as the landing point of the icon flying down from the app bar.
-const _searchPrefixCenter = Offset(40, 32);
+/// side and top padding, plus the prefix slot inside it. Used as the landing
+/// point of the icon flying down from the app bar.
+const _searchPrefixCenter = Offset(Dimens.pagePadding + 24, 34);
+
+/// Room under the last row of posters, which also clears the scroll-to-top
+/// button of a page pushed from the menu.
+const _gridBottomPadding = 50.0;
 
 /// Fixed heights of the two filter rows, needed so the pinned header knows its
 /// extent up front.
@@ -72,7 +82,6 @@ const _categoryRowHeight = 46.0;
 class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     with TickerProviderStateMixin, TabReselect {
   final _searchController = TextEditingController();
-  late final TextEditingController _serverUrlController;
   final _scrollController = ScrollController();
   Timer? _debounceTimer;
 
@@ -171,9 +180,6 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
   @override
   void initState() {
     super.initState();
-    _serverUrlController = TextEditingController(
-      text: movieService.baseUrl ?? '',
-    );
     _overlayController = AnimationController(
       vsync: this,
       duration: _overlayAnimationDuration,
@@ -192,7 +198,6 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     _searchAnimation.dispose();
     _searchController.dispose();
     _searchFocusNode.dispose();
-    _serverUrlController.dispose();
     _scrollController.dispose();
     for (final node in _tileFocusNodes.values) {
       node.dispose();
@@ -223,11 +228,8 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
       setState(() => _showScrollToTop = shouldShowScrollToTop);
     }
 
-    if (position.pixels >= position.maxScrollExtent - 300 &&
-        !vm.isLoadingMore &&
-        !vm.isLoading &&
-        vm.hasMore) {
-      vm.loadMoreMovies();
+    if (position.pixels >= position.maxScrollExtent - 300 && !vm.isLoading) {
+      unawaited(vm.loadMoreMovies());
     }
   }
 
@@ -249,12 +251,25 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     );
   }
 
+  /// Every letter restarts the wait, so a title is one request rather than one
+  /// per letter. An emptied box is not typing: the whole list comes back now.
   void _onSearchChanged(String query) {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-      vm.setSearchQuery(query);
-      if (_scrollController.hasClients) _scrollController.jumpTo(0);
-    });
+    if (query.trim().isEmpty) {
+      _search('');
+      return;
+    }
+    _debounceTimer = Timer(
+      const Duration(milliseconds: 500),
+      () => _search(query),
+    );
+  }
+
+  void _search(String query) {
+    _debounceTimer?.cancel();
+    if (query.trim() == vm.searchQuery) return;
+    unawaited(vm.setSearchQuery(query));
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
   void _selectCollection(MovieCollection collection) {
@@ -396,21 +411,7 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     if (_isSelectionMode) _exitSelectionMode();
     _captureSearchIconOrigin();
     if (_isSearchOpen) {
-      _debounceTimer?.cancel();
-      _searchController.clear();
-      final hadQuery = vm.searchQuery.isNotEmpty;
-      setState(() {
-        _isSearchOpen = false;
-      });
-      _searchAnimation.reverse();
-      // The node, not the scope — see the browser's background tap handler.
-      _searchFocusNode.unfocus();
-      // Nothing was searched, so the list on screen is already the right one.
-      // Otherwise clearing the query is itself the refetch of the full list.
-      if (hadQuery) {
-        unawaited(vm.setSearchQuery(''));
-        if (_scrollController.hasClients) _scrollController.jumpTo(0);
-      }
+      _closeSearch();
       return;
     }
     setState(() => _isSearchOpen = true);
@@ -418,6 +419,18 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _searchFocusNode.requestFocus(),
     );
+  }
+
+  void _closeSearch() {
+    _captureSearchIconOrigin();
+    _searchController.clear();
+    setState(() => _isSearchOpen = false);
+    _searchAnimation.reverse();
+    // The node, not the scope — see the browser's background tap handler.
+    _searchFocusNode.unfocus();
+    // Clearing the query is itself the refetch of the full list, and nothing
+    // at all when there was none.
+    _search('');
   }
 
   void _toggleSelection(String movieId) {
@@ -454,6 +467,18 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     setState(() {
       _isSelectionMode = false;
       _selectedMovieIds.clear();
+    });
+  }
+
+  /// Selects every film loaded so far, or none when they all are already.
+  void _toggleSelectAll() {
+    final ids = vm.movies.map((movie) => movie.id).toSet();
+    setState(() {
+      if (_selectedMovieIds.containsAll(ids)) {
+        _selectedMovieIds.clear();
+      } else {
+        _selectedMovieIds.addAll(ids);
+      }
     });
   }
 
@@ -683,30 +708,13 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     }
   }
 
-  Future<bool> _updateMovieServer(String rawUrl) async {
-    final l10n = AppLocalizations.of(context);
-    if (vm.isFetching) return false;
-    // `https://` is optional in the field; the service fills it in.
-    final url = movieService.normalizeServerUrl(rawUrl);
-    final uri = Uri.tryParse(url);
-    if (uri == null ||
-        !uri.hasAuthority ||
-        (uri.scheme != 'http' && uri.scheme != 'https')) {
-      context.showToast(l10n.invalidMovieServerUrl, isError: true);
-      return false;
-    }
-
-    final success = await vm.updateMovieServer(url);
-    if (!mounted) return false;
-    if (success) {
-      _serverUrlController.text = movieService.baseUrl ?? url;
+  void _onServerUpdated() {
+    if (!mounted) return;
+    setState(() {
       _searchController.clear();
       _isSearchOpen = false;
-      context.showToast(l10n.movieServerUrlUpdated);
-    } else {
-      context.showToast(l10n.updateMovieServerFailed, isError: true);
-    }
-    return success;
+    });
+    context.showToast(AppLocalizations.of(context).movieServerUrlUpdated);
   }
 
   Future<void> _showServerUrlDialog() async {
@@ -725,9 +733,22 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     final l10n = AppLocalizations.of(context);
 
     return PopScope(
-      canPop: _playingMovie == null,
+      canPop: _playingMovie == null && !_isSelectionMode && !_isSearchOpen,
       onPopInvokedWithResult: (didPop, result) {
-        if (didPop || _playingMovie == null) return;
+        if (didPop) return;
+        // With the player out of the way, back leaves whatever the browser is
+        // in the middle of before it leaves the page.
+        final isPlayerOpen =
+            _playingMovie != null && _overlayController.value > _miniThreshold;
+        if (!isPlayerOpen && _isSelectionMode) {
+          _exitSelectionMode();
+          return;
+        }
+        if (!isPlayerOpen && _isSearchOpen) {
+          _closeSearch();
+          return;
+        }
+        if (_playingMovie == null) return;
         // The detail screen has the first say: it climbs its own ladder — the
         // episode grid, then the control overlay, then full screen — and the
         // overlay only gives way once that ladder has run out. The film is
@@ -763,11 +784,6 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
                     return _buildBrowser(
                       context,
                       vm: vm,
-                      emptyMessage: switch (vm.collection) {
-                        MovieCollection.watched => l10n.noWatchedMovies,
-                        MovieCollection.favorites => l10n.noFavoriteMovies,
-                        MovieCollection.browse => l10n.noMoviesFound,
-                      },
                       movieLabel: movieService.getLabel(),
                       baseUrl: movieService.baseUrl,
                       l10n: l10n,
@@ -797,36 +813,42 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
   Widget _buildBrowser(
     BuildContext context, {
     required MovieViewModel vm,
-    required String emptyMessage,
     required String movieLabel,
     required String? baseUrl,
     required AppLocalizations l10n,
     required BoxConstraints constraints,
   }) {
     if (_isSelectionMode) {
+      final hasAllSelected =
+          vm.movies.isNotEmpty &&
+          vm.movies.every((movie) => _selectedMovieIds.contains(movie.id));
       return AppScaffold(
         appBar: DoAppBar(
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
+            tooltip: l10n.close,
             onPressed: _exitSelectionMode,
           ),
           title: l10n.selectedCountTitle(_selectedMovieIds.length),
           actions: [
             IconButton(
+              icon: Icon(
+                hasAllSelected
+                    ? Icons.deselect_rounded
+                    : Icons.select_all_rounded,
+              ),
+              tooltip: hasAllSelected ? l10n.unselectAll : l10n.selectAll,
+              onPressed: vm.movies.isEmpty ? null : _toggleSelectAll,
+            ),
+            IconButton(
               icon: const Icon(Icons.delete_outline_rounded),
               tooltip: l10n.delete,
-              onPressed: _deleteSelected,
+              // Greyed out until there is something to delete.
+              onPressed: _selectedMovieIds.isEmpty ? null : _deleteSelected,
             ),
-            const SizedBox(width: 8),
           ],
         ),
-        body: _buildBrowserBody(
-          context,
-          vm: vm,
-          emptyMessage: emptyMessage,
-          baseUrl: baseUrl,
-          l10n: l10n,
-        ),
+        body: _buildBrowserBody(context, vm: vm, baseUrl: baseUrl, l10n: l10n),
       );
     }
 
@@ -931,6 +953,7 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
                       key: const ValueKey('movie-collections'),
                       size: Dimens.appBarActionSize,
                       iconSize: 18,
+                      tooltip: l10n.more,
                       color: vm.collection != MovieCollection.browse
                           ? Theme.of(context).colorScheme.primary
                           : null,
@@ -952,43 +975,10 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (!vm.isLoading && vm.movies.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest
-                            .withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(
-                          Dimens.radiusControlSmall,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        l10n.movieCountStatus(
-                          vm.movies.length,
-                          vm.totalMovies > 0
-                              ? vm.totalMovies.toString()
-                              : '...',
-                        ),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                    ),
+                  MovieCountBadge(
+                    scrollController: _scrollController,
+                    loaded: vm.movies.length,
+                    total: vm.totalMovies,
                   ),
                 // Not shown as a tab: re-tapping the movie tab already rides
                 // the grid back to the top, so the button would be a second
@@ -1014,12 +1004,11 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
               // Grows and shrinks in place, so the list below slides down
               // instead of jumping when the field appears. A television has no
               // field here at all — it searches on a page of its own.
-              if (!deviceType.isTv) _buildSearchField(vm, l10n),
+              if (!deviceType.isTv) _buildSearchField(l10n),
               Expanded(
                 child: _buildBrowserBody(
                   context,
                   vm: vm,
-                  emptyMessage: emptyMessage,
                   baseUrl: baseUrl,
                   l10n: l10n,
                 ),
@@ -1035,12 +1024,11 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
   Widget _buildBrowserBody(
     BuildContext context, {
     required MovieViewModel vm,
-    required String emptyMessage,
     required String? baseUrl,
     required AppLocalizations l10n,
   }) {
     return (baseUrl == null || baseUrl.isEmpty)
-        ? _buildServerConfig()
+        ? MovieServerConfigView(vm: vm, onUpdated: _onServerUpdated)
         : RefreshIndicator(
             onRefresh: () => vm.loadMovies(refresh: true, silent: true),
             // Drops in under the pinned rows instead of on top of them.
@@ -1050,30 +1038,11 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
             child: CustomScrollView(
               controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 // No spacer above the header: anything before it would scroll
                 // away first and make the pinned rows jump up by that much.
                 ..._buildFilterHeaderSlivers(context, vm, l10n),
-                // Only once discovery has finished — otherwise it reads as a
-                // misconfiguration on the very first open.
-                if (!vm.isLoading &&
-                    vm.searchQuery.isEmpty &&
-                    vm.categories.isEmpty &&
-                    vm.collection == MovieCollection.browse)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Center(
-                        child: Text(
-                          l10n.noCategoriesConfigured,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 const SliverToBoxAdapter(child: SizedBox(height: 8)),
                 if (vm.isLoading && vm.movies.isEmpty)
                   const SliverFillRemaining(
@@ -1083,93 +1052,80 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
                 else if (vm.movies.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.movie_outlined,
-                            size: 64,
-                            color: Colors.grey,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            emptyMessage,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    child: _buildEmptyState(vm, l10n),
                   )
                 else
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      8,
-                      16,
-                      MediaQuery.paddingOf(context).bottom +
-                          50 +
-                          // Room for the mini player to rest over the grid —
-                          // none needed where the player never shrinks.
-                          (_canMinimize && _playingMovie != null
-                              ? miniPlayerHeight + 16
-                              : 0),
-                    ),
-                    sliver: SliverGrid(
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 220,
-                            childAspectRatio: 1.0,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                          ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          if (index >= vm.movies.length) {
-                            return const Card(child: Center(child: Loading()));
-                          }
-                          final movie = vm.movies[index];
-                          final libraryState = vm.libraryStates[movie.id];
-                          final isSelected = _selectedMovieIds.contains(
-                            movie.id,
-                          );
-
-                          return MoviePosterCard(
-                            movie: movie,
-                            isWatched: libraryState?.watchedAt != null,
-                            isFavorite: libraryState?.isFavorite ?? false,
-                            libraryState: libraryState,
-                            isSelected: isSelected,
-                            focusNode: deviceType.isTv
-                                ? _tileFocusNode(index)
-                                : null,
-                            onTap: (cardRect) {
-                              if (_isSelectionMode) {
-                                _toggleSelection(movie.id);
-                              } else {
-                                _openMovie(movie, cardRect);
-                              }
-                            },
-                            onLongPress: () => _handleMovieLongPress(movie),
-                          );
-                        },
-                        childCount:
-                            vm.movies.length + (vm.isLoadingMore ? 2 : 0),
-                      ),
-                    ),
+                  MovieGridSliver(
+                    vm: vm,
+                    selectedIds: _selectedMovieIds,
+                    focusNodeAt: deviceType.isTv ? _tileFocusNode : null,
+                    // Room for the mini player to rest over the grid — none
+                    // needed where the player never shrinks.
+                    bottomPadding:
+                        _gridBottomPadding +
+                        (_canMinimize && _playingMovie != null
+                            ? miniPlayerHeight + Dimens.pagePadding
+                            : 0),
+                    onTap: (movie, cardRect) {
+                      if (_isSelectionMode) {
+                        _toggleSelection(movie.id);
+                      } else {
+                        _openMovie(movie, cardRect);
+                      }
+                    },
+                    onLongPress: _handleMovieLongPress,
                   ),
               ],
             ),
           );
   }
 
+  /// Why there is no poster to show, and what can be done about it.
+  Widget _buildEmptyState(MovieViewModel vm, AppLocalizations l10n) {
+    final isBrowsing =
+        vm.collection == MovieCollection.browse && vm.searchQuery.isEmpty;
+    // A server whose categories never came has nothing to browse either, and
+    // asking again is the same way out as after a failure.
+    final hasNoCategories = isBrowsing && vm.categories.isEmpty;
+    if (vm.hasError || hasNoCategories) {
+      return EmptyState(
+        icon: Icons.cloud_off_rounded,
+        message: vm.hasError
+            ? l10n.loadMoviesFailed
+            : l10n.noCategoriesConfigured,
+        actions: [
+          AppButton(
+            accent: Theme.of(context).colorScheme.primary,
+            onPressed: () => unawaited(vm.retry()),
+            child: Text(l10n.retry),
+          ),
+          // These sites move often, so a dead address is as likely as a bad
+          // connection.
+          AppButton(
+            onPressed: _showServerUrlDialog,
+            child: Text(l10n.changeMovieServer),
+          ),
+        ],
+      );
+    }
+    return EmptyState(
+      icon: Icons.movie_outlined,
+      message: switch (vm.collection) {
+        MovieCollection.watched => l10n.noWatchedMovies,
+        MovieCollection.favorites => l10n.noFavoriteMovies,
+        MovieCollection.browse => l10n.noMoviesFound,
+      },
+      actions: [
+        if (isBrowsing && vm.hasFilter)
+          AppButton(onPressed: vm.clearFilters, child: Text(l10n.clearFilters)),
+      ],
+    );
+  }
+
   /// The search field. A [SizeTransition] driven by [_searchAnimation] is what
   /// makes the list glide down instead of snapping — and unlike `AnimatedSize`,
   /// it animates on the very first open too.
-  Widget _buildSearchField(MovieViewModel vm, AppLocalizations l10n) {
+  Widget _buildSearchField(AppLocalizations l10n) {
     final curved = CurvedAnimation(
       parent: _searchAnimation,
       curve: Curves.easeOutCubic,
@@ -1195,10 +1151,19 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
         child: FadeTransition(
           opacity: curved,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: _buildSearchBox(
-              vm,
-              l10n,
+            padding: const EdgeInsets.fromLTRB(
+              Dimens.pagePadding,
+              8,
+              Dimens.pagePadding,
+              4,
+            ),
+            child: AppSearchField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              hintText: l10n.searchMoviesPlaceholder,
+              onChanged: _onSearchChanged,
+              // The typing is over, so there is nothing left to wait for.
+              onSubmitted: _search,
               prefix: FadeTransition(
                 opacity: prefixOpacity,
                 child: const Icon(Icons.search_rounded),
@@ -1206,43 +1171,6 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  /// The box itself, kept apart from the field that slides it into the page.
-  Widget _buildSearchBox(
-    MovieViewModel vm,
-    AppLocalizations l10n, {
-    Widget prefix = const Icon(Icons.search_rounded),
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Dimens.radiusControl),
-      borderSide: BorderSide(color: scheme.outlineVariant, width: 1),
-    );
-    return TextField(
-      controller: _searchController,
-      focusNode: _searchFocusNode,
-      onChanged: _onSearchChanged,
-      textInputAction: TextInputAction.search,
-      decoration: InputDecoration(
-        hintText: l10n.searchMoviesPlaceholder,
-        prefixIcon: prefix,
-        suffixIcon: _searchController.text.isNotEmpty
-            ? IconButton(
-                icon: const Icon(Icons.clear_rounded),
-                onPressed: () {
-                  _searchController.clear();
-                  _onSearchChanged('');
-                },
-              )
-            : null,
-        isDense: true,
-        filled: true,
-        fillColor: scheme.surface,
-        border: border,
-        enabledBorder: border,
       ),
     );
   }
@@ -1324,7 +1252,7 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
     return [
       SliverPersistentHeader(
         pinned: true,
-        delegate: _PinnedHeaderDelegate(
+        delegate: PinnedHeaderDelegate(
           height: height.toDouble(),
           color: Theme.of(context).scaffoldBackgroundColor,
           child: header,
@@ -1338,7 +1266,10 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
       scrollDirection: Axis.horizontal,
       // Vertical padding leaves the TV focus growth room inside the pinned
       // header, which clips to its own extent.
-      padding: const EdgeInsets.fromLTRB(16, 5, 16, 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimens.pagePadding,
+        vertical: 5,
+      ),
       clipBehavior: Clip.none,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1369,7 +1300,10 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
   Widget _buildCategoryRow(MovieViewModel vm, AppLocalizations l10n) {
     final cats = vm.mainCategories;
     return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimens.pagePadding,
+        vertical: 4,
+      ),
       clipBehavior: Clip.none,
       scrollDirection: Axis.horizontal,
       itemCount: cats.length,
@@ -1632,103 +1566,6 @@ class _MovieScreenState extends ScreenState<MovieScreen, MovieViewModel>
         );
       },
     );
-  }
-
-  Widget _buildServerConfig() {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.link_rounded, size: 64, color: Colors.pinkAccent),
-            const SizedBox(height: 16),
-            Text(
-              l10n.enterMovieServerUrl,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-            const SizedBox(height: 24),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: TextField(
-                controller: _serverUrlController,
-                enabled: !vm.isFetching,
-                keyboardType: TextInputType.url,
-                decoration: InputDecoration(
-                  hintText: l10n.serverUrlHint,
-                  prefixIcon: const Icon(Icons.dns_rounded),
-                  border: const OutlineInputBorder(),
-                ),
-                onSubmitted: (_) =>
-                    _updateMovieServer(_serverUrlController.text),
-              ),
-            ),
-            const SizedBox(height: 14),
-            AppButton(
-              onPressed: vm.isFetching
-                  ? null
-                  : () => _updateMovieServer(_serverUrlController.text),
-              accent: Theme.of(context).colorScheme.primary,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (vm.isFetching)
-                    const SizedBox.square(
-                      dimension: 18,
-                      child: Loading(size: 18, strokeWidth: 2),
-                    )
-                  else
-                    const Icon(Icons.sync_rounded),
-                  const SizedBox(width: 8),
-                  Text(vm.isFetching ? l10n.syncing : l10n.saveAndSync),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Pins the filter / category rows under the app bar at a fixed height, on an
-/// opaque background so the grid scrolls underneath rather than through them.
-class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
-  const _PinnedHeaderDelegate({
-    required this.height,
-    required this.color,
-    required this.child,
-  });
-
-  final double height;
-  final Color color;
-  final Widget child;
-
-  @override
-  double get minExtent => height;
-
-  @override
-  double get maxExtent => height;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return SizedBox(
-      height: height,
-      child: ColoredBox(color: color, child: child),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_PinnedHeaderDelegate oldDelegate) {
-    return oldDelegate.height != height ||
-        oldDelegate.color != color ||
-        oldDelegate.child != child;
   }
 }
 

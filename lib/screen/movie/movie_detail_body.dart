@@ -1,6 +1,9 @@
 import 'package:do_x/constants/dimens.dart';
+import 'package:do_x/extensions/context_extensions.dart';
+import 'package:do_x/extensions/widget_extensions.dart';
 import 'package:do_x/l10n/app_localizations.dart';
 import 'package:do_x/model/movie_model.dart';
+import 'package:do_x/screen/movie/movie_episode_picker.dart';
 import 'package:do_x/screen/movie/movie_poster_card.dart';
 import 'package:do_x/widgets/surface/app_card.dart';
 import 'package:do_x/widgets/surface/app_chip.dart';
@@ -116,7 +119,10 @@ class MovieDetailBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if ((detail?.views?.isNotEmpty ?? false) ||
+                  if ((detail?.quality?.isNotEmpty ?? false) ||
+                      (detail?.language?.isNotEmpty ?? false) ||
+                      (detail?.time?.isNotEmpty ?? false) ||
+                      (detail?.views?.isNotEmpty ?? false) ||
                       (detail?.likes?.isNotEmpty ?? false) ||
                       (detail?.hasVietsub ?? false)) ...[
                     Wrap(
@@ -128,14 +134,14 @@ class MovieDetailBody extends StatelessWidget {
                             context,
                             icon: Icons.high_quality_rounded,
                             label: detail!.quality!,
-                            color: Colors.amberAccent,
+                            color: context.colors.warning,
                           ),
                         if (detail?.language?.isNotEmpty ?? false)
                           _metadataChip(
                             context,
                             icon: Icons.language_rounded,
                             label: detail!.language!,
-                            color: Colors.blueAccent,
+                            color: context.colors.info,
                           ),
                         if (detail?.time?.isNotEmpty ?? false)
                           _metadataChip(
@@ -164,7 +170,7 @@ class MovieDetailBody extends StatelessWidget {
                             context,
                             icon: Icons.subtitles_rounded,
                             label: l10n.vietsub,
-                            color: Colors.lightGreenAccent,
+                            color: context.colors.success,
                           ),
                       ],
                     ),
@@ -229,24 +235,10 @@ class MovieDetailBody extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            SizedBox(
-                              width: double.infinity,
-                              child: Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: selectedServer!.episodes.map((ep) {
-                                  final isSelected =
-                                      selectedEpisode?.slug == ep.slug;
-                                  return AppChip(
-                                    label: ep.name,
-                                    isSelected: isSelected,
-                                    fontSize: 12,
-                                    onTap: () {
-                                      onEpisodeSelected(ep);
-                                    },
-                                  );
-                                }).toList(),
-                              ),
+                            MovieEpisodePicker(
+                              episodes: selectedServer!.episodes,
+                              selected: selectedEpisode,
+                              onSelected: onEpisodeSelected,
                             ),
                           ],
                         ],
@@ -351,12 +343,8 @@ class MovieDetailBody extends StatelessWidget {
             // Add spacing at bottom to prevent shadow clipping and respect safe area
             SizedBox(height: MediaQuery.paddingOf(context).bottom),
           ],
-        ),
+        ).contentConstrainedBox(),
       ),
     );
   }
-
-  /// [fillParent] lets the caller (the overlay) dictate the size instead of the
-  /// aspect ratio; [compact] drops every overlay and gesture so the collapsed
-  /// mini player shows just the picture and taps reach the host.
 }
