@@ -17,15 +17,19 @@ class ConfettiOverlay extends StatefulWidget {
   /// nothing for a user who asked the system for less motion.
   static void show(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return;
-    _clear();
+    clear();
+    // One key per throw, made outside the builder: the overlay rebuilds its
+    // entries on every navigation, and a new key there would start over.
+    final key = UniqueKey();
     final entry = OverlayEntry(
-      builder: (_) => ConfettiOverlay._(key: UniqueKey(), onDone: _clear),
+      builder: (_) => ConfettiOverlay._(key: key, onDone: clear),
     );
     _current = entry;
     Overlay.of(context, rootOverlay: true).insert(entry);
   }
 
-  static void _clear() {
+  /// Takes down whatever is still in the air.
+  static void clear() {
     final entry = _current;
     _current = null;
     if (entry == null) return;

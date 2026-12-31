@@ -1,5 +1,7 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:do_x/l10n/app_localization_delegates.dart';
 import 'package:do_x/l10n/app_localizations.dart';
+import 'package:do_x/router/app_router.gr.dart';
 import 'package:do_x/screen/lunar_screen.dart';
 import 'package:do_x/services/location_service.dart';
 import 'package:do_x/services/storage_service.dart';
@@ -7,6 +9,7 @@ import 'package:do_x/theme/app_theme.dart';
 import 'package:do_x/utils/almanac.dart';
 import 'package:do_x/utils/tide.dart';
 import 'package:do_x/utils/vietnam_holidays.dart';
+import 'package:do_x/view_model/main_view_model.dart';
 import 'package:do_x/widgets/confetti_overlay.dart';
 import 'package:do_x/widgets/lunar_calendar_grid.dart';
 import 'package:do_x/widgets/lunar_day_details.dart';
@@ -49,6 +52,35 @@ class _FakeLocationService extends LocationService {
     ),
     null => null,
   };
+}
+
+/// The lunar page as a bottom tab next to two empty ones, hosted the way the
+/// real shell hosts it.
+class _TabsRouter extends RootStackRouter {
+  static const _tabs = [
+    LunarRoute(),
+    PageRouteInfo<void>('SecondTab'),
+    PageRouteInfo<void>('ThirdTab'),
+  ];
+
+  static PageInfo _emptyTab(String name) =>
+      PageInfo(name, builder: (_) => const SizedBox.shrink());
+
+  @override
+  List<AutoRoute> get routes => [
+    AutoRoute(
+      initial: true,
+      page: PageInfo(
+        'Shell',
+        builder: (_) => const AutoTabsRouter(routes: _tabs),
+      ),
+      children: [
+        AutoRoute(initial: true, path: 'lunar', page: LunarRoute.page),
+        AutoRoute(path: 'second', page: _emptyTab('SecondTab')),
+        AutoRoute(path: 'third', page: _emptyTab('ThirdTab')),
+      ],
+    ),
+  ];
 }
 
 void main() {
@@ -336,6 +368,114 @@ void main() {
     expect(confetti, findsOneWidget);
     await tester.pumpAndSettle();
     expect(confetti, findsNothing);
+  });
+
+  testWidgets('leaving the tab takes the confetti along', (tester) async {
+    final router = _TabsRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.lightTheme,
+        locale: const Locale('vi'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router.config(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final confetti = find.byType(ConfettiOverlay);
+    final day = DateTime(2027, 1, 1);
+    tester
+        .widget<LunarCalendarGrid>(find.byType(LunarCalendarGrid))
+        .onDaySelected(day, day);
+    await tester.pump();
+    expect(confetti, findsOneWidget);
+
+    final tabs = router.innerRouterOf<TabsRouter>('Shell')!;
+    for (final index in [1, 2, 0]) {
+      tabs.setActiveIndex(index);
+      await tester.pump();
+      await tester.pump();
+      expect(confetti, findsNothing, reason: 'on tab $index');
+    }
+  });
+
+  testWidgets("today's holiday throws confetti by itself only once", (
+    tester,
+  ) async {
+    addTearDown(() => LunarScreen.debugToday = null);
+    LunarScreen.debugToday = DateTime(2027, 9, 2);
+    final mainVm = MainViewModel();
+    addTearDown(mainVm.dispose);
+    final confetti = find.byType(ConfettiOverlay);
+    Future<void> open() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          theme: AppTheme.lightTheme,
+          locale: const Locale('vi'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ChangeNotifierProvider.value(
+            value: mainVm,
+            child: const LunarScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    Future<void> comeBack() async {
+      await mainVm.handleTabSwitch(LunarRoute.name);
+      await tester.pump();
+    }
+
+    await open();
+    expect(confetti, findsOneWidget);
+    await tester.pumpAndSettle();
+
+    await comeBack();
+    expect(confetti, findsNothing);
+    await open();
+    expect(confetti, findsNothing);
+    await tester.pumpAndSettle();
+
+    // Asking for the day still gets it.
+    await tester.tap(find.text('Hôm nay'));
+    await tester.pump();
+    expect(confetti, findsOneWidget);
+    await tester.pumpAndSettle();
+
+    // The app left running until the next holiday.
+    LunarScreen.debugToday = DateTime(2027, 10, 20);
+    await comeBack();
+    expect(confetti, findsOneWidget);
+    await tester.pumpAndSettle();
+    await comeBack();
+    expect(confetti, findsNothing);
+  });
+
+  testWidgets('a rebuild of the app does not throw the confetti again', (
+    tester,
+  ) async {
+    late BuildContext context;
+    Widget app() => MaterialApp(
+      home: Builder(
+        builder: (c) {
+          context = c;
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+    await tester.pumpWidget(app());
+    ConfettiOverlay.show(context);
+    await tester.pump();
+    final thrown = tester.state(find.byType(ConfettiOverlay));
+
+    await tester.pumpWidget(app());
+
+    expect(tester.state(find.byType(ConfettiOverlay)), same(thrown));
+    await tester.pumpAndSettle();
   });
 
   // A `select` message silently renders nothing for a key it does not know.

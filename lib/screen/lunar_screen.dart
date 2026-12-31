@@ -22,6 +22,10 @@ import 'package:intl/intl.dart';
 class LunarScreen extends StatefulWidget {
   const LunarScreen({super.key});
 
+  /// Stands in for today, so a test can open the page on a holiday.
+  @visibleForTesting
+  static DateTime? debugToday;
+
   @override
   State<LunarScreen> createState() => _LunarScreenState();
 }
@@ -36,25 +40,39 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
   /// The day the page last took for today, to notice when it has changed.
   late DateTime _today;
 
+  /// The last day greeted by [_greetToday]. Static, so that it outlives the
+  /// page and lasts until the app is closed.
+  static DateTime? _greetedDay;
+
+  static DateTime get _currentDay =>
+      DateUtils.dateOnly(LunarScreen.debugToday ?? DateTime.now());
+
   static final _firstDay = DateTime(2000);
   static final _lastDay = DateTime(2100, 12, 31);
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _selected = DateTime(now.year, now.month, now.day);
+    _selected = _currentDay;
     _focusedDay = _selected;
     _today = _selected;
     _lifecycleListener = AppLifecycleListener(onResume: _rollOverToday);
     // The overlay cannot take an entry while this page is still building.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _celebrate(_selected);
+      if (mounted) _greetToday();
     });
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The confetti flies above every tab, so it has to leave with this one.
+    if (!Visibility.of(context)) ConfettiOverlay.clear();
+  }
+
+  @override
   void dispose() {
+    ConfettiOverlay.clear();
     _lifecycleListener.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -69,12 +87,15 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
   /// This page has nothing to fetch, so "reload" means jumping the calendar
   /// back to today.
   @override
-  Future<void> onTabRefresh() async => _goToToday();
+  Future<void> onTabRefresh() async {
+    _moveTo(_currentDay);
+    _greetToday();
+  }
 
   /// The app is often reopened days later with this page still alive. A page
   /// resting on today follows it; a day the user picked stays picked.
   void _rollOverToday() {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = _currentDay;
     if (today == _today) return;
     setState(() {
       if (_selected == _today) {
@@ -85,17 +106,26 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
     });
   }
 
-  void _goToToday() {
-    final now = DateTime.now();
-    _select(DateTime(now.year, now.month, now.day));
-  }
-
-  void _select(DateTime day, {DateTime? focused}) {
+  void _moveTo(DateTime day, {DateTime? focused}) {
     setState(() {
       _selected = day;
       _focusedDay = focused ?? day;
     });
+  }
+
+  /// Opens a day the user asked for, which is celebrated every time.
+  void _select(DateTime day, {DateTime? focused}) {
+    _moveTo(day, focused: focused);
     _celebrate(day);
+  }
+
+  /// Celebrates today without being asked, so only once: every switch into the
+  /// tab lands on today again.
+  void _greetToday() {
+    final today = _currentDay;
+    if (_greetedDay == today) return;
+    _greetedDay = today;
+    _celebrate(today);
   }
 
   /// Throws confetti when [day] is a holiday worth celebrating.
@@ -139,7 +169,7 @@ class _LunarScreenState extends State<LunarScreen> with TabReselect {
             foreground: context.theme.colorScheme.primary,
             radius: Dimens.radiusControlSmall,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            onPressed: () => _showDay(DateUtils.dateOnly(DateTime.now())),
+            onPressed: () => _showDay(_currentDay),
             child: SizedBox(
               height: Dimens.appBarActionSize,
               child: Row(
